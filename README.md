@@ -44,7 +44,13 @@ Its principal contributions are:
 - **A controlled comparison of ranking objectives**, from Reciprocal Rank Fusion (RRF) to Logistic Regression, LightGBM Classifier, and LambdaMART.
 - **A comprehensive evaluation protocol**, reporting ranking quality, candidate recall, catalog coverage, statistical uncertainty, and computational costs.
 
-The experimental results demonstrate that model complexity does not guarantee better ranking performance. Candidate availability, user history, and feedback characteristics materially influence the effectiveness of the final recommendation pipeline.
+
+The experiments combine statistically evaluated ranking baselines with retrieval-depth sensitivity, collaborative filtering, implicit matrix factorization, cold-start analysis, and feature ablations.
+
+The results show how candidate availability, historical interaction patterns, and computational constraints influence recommendation effectiveness. They also demonstrate why increased model complexity and larger candidate pools do not necessarily lead to better Top-10 rankings.
+
+The project provides reproducible evidence for comparing retrieval and ranking strategies across heterogeneous recommendation environments, supported by controlled validation experiments, statistical analysis, and computational-cost measurements.
+
 
 ---
 
@@ -124,105 +130,188 @@ Missing future interactions may serve as proxy negatives during supervised train
 
 ---
 
+
 ## Experimental results
 
-The benchmark evaluates **RRF and three supervised ranking models** using identical candidate pools and validation users within each dataset.
+The benchmark evaluates two complementary aspects of recommendation quality: the effectiveness of supervised ranking over a fixed candidate pool and the ability of different retrieval strategies to recover relevant items.
 
-Each experiment includes 1,000 deterministically sampled users with at least one observed-positive target. The primary metric is NDCG@10, accompanied by Recall@10, MAP@10, observed-hit Precision@10, candidate coverage, and computational-cost measurements.
+Experiments are conducted independently on MovieLens 1M, RetailRocket, and Amazon Video Games, using chronological validation data and reproducible evaluation protocols.
 
-### Ranking effectiveness
+### Ranking benchmark — Baseline v1
+
+The initial benchmark compares Reciprocal Rank Fusion (RRF), Logistic Regression, LightGBM Classifier, and LambdaMART on identical candidate sets within each dataset.
+
+The primary evaluation metric is **NDCG@10**, calculated over 1,000 validation users per dataset.
 
 | Dataset | RRF | Logistic | LightGBM | LambdaMART | Candidate Recall |
 |:---|---:|---:|---:|---:|---:|
-| **[MovieLens 1M](reports/benchmark/movielens-1m_validation.md)** | **0.2982** | 0.2956 | 0.2934 | 0.2859 | 26.22% |
-| **[RetailRocket](reports/benchmark/retailrocket_validation.md)** | 0.0045 | 0.0033 | **0.0047** | 0.0035 | 3.19% |
-| **[Amazon Video Games](reports/benchmark/amazon-video-games_validation.md)** | 0.0106 | **0.0137** | 0.0121 | 0.0123 | 8.52% |
+| **MovieLens 1M** | **0.2982** | 0.2956 | 0.2934 | 0.2859 | 26.22% |
+| **RetailRocket** | 0.0045 | 0.0033 | **0.0047** | 0.0035 | 3.19% |
+| **Amazon Video Games** | 0.0106 | **0.0137** | 0.0121 | 0.0123 | 8.52% |
 
-*Values represent mean NDCG@10 over the sampled validation users. Bold values indicate the highest observed score within each dataset, not necessarily a statistically supported improvement.*
+*Values represent mean NDCG@10. Bold indicates the highest observed value within each dataset.*
 
-The results reveal distinct outcomes across the recommendation settings.
+The statistical analysis uses paired user-bootstrap confidence intervals and Holm-adjusted comparisons against RRF.
 
-**MovieLens 1M — Simple ranking remains competitive.** RRF achieves the highest NDCG@10. The three supervised approaches do not improve the primary ranking metric, and LambdaMART exhibits a measurable degradation.
+Two results are supported under the applied statistical protocol:
 
-**RetailRocket — Candidate retrieval dominates the limitations.** LightGBM Classifier obtains the highest numerical NDCG@10, but the observed difference is small. Candidate Recall reaches only 3.19%, limiting the relevant items available to every ranking model.
+- **MovieLens 1M:** LambdaMART performs below RRF (ΔNDCG@10 = −0.0124; adjusted p = 0.0006).
+- **Amazon Video Games:** Logistic Regression improves NDCG@10 by approximately **29.8% relative to RRF** (adjusted p = 0.0054).
 
-**Amazon Video Games — Linear reranking provides measurable gains.** Logistic Regression achieves NDCG@10 of 0.0137 compared with 0.0106 for RRF, corresponding to approximately **29.8% relative improvement**.
+On RetailRocket, the differences between supervised methods and RRF are statistically inconclusive.
 
-The comparison demonstrates that greater model complexity does not automatically translate into stronger ranking performance.
+The benchmark establishes that more complex ranking models do not consistently outperform simpler retrieval-based methods.
 
-### Statistical evidence
+The original results, configurations, and artifact fingerprints are preserved as **[Baseline v1](reports/baselines/v1/README.md)**.
 
-The evaluation uses **2,000 paired user-bootstrap resamples** to estimate 95% confidence intervals. Differences against RRF are assessed through paired sign-flip randomization tests with 5,000 replicates and Holm adjustment across the three predeclared NDCG comparisons within each dataset.
+**[Explore the statistical benchmark](reports/benchmark/README.md)**
 
-| Dataset | Comparison vs. RRF | Δ NDCG@10 | 95% CI for difference | Adjusted p |
-|:---|:---|---:|:---|---:|
-| MovieLens 1M | LambdaMART | −0.0124 | [−0.0189, −0.0061] | **0.0006** |
-| RetailRocket | LightGBM Classifier | +0.0002 | [−0.0038, +0.0040] | 1.0000 |
-| Amazon Video Games | Logistic Regression | +0.0032 | [+0.0012, +0.0054] | **0.0054** |
+### Retrieval optimization — Candidate coverage and diversity
 
-The evidence supports two findings under the experimental protocol.
+The retrieval optimization study investigates candidate budgets of 100, 200, 500, and 1,000 items, alternative retrieval sources, recency-weighted popularity, and implicit Alternating Least Squares (ALS).
 
-First, LambdaMART performs worse than RRF on MovieLens 1M, with a paired confidence interval entirely below zero.
+The experiments evaluate candidate recovery, initial ranking quality, cold-start behavior, and computational cost using the same 1,000-user validation cohorts.
 
-Second, Logistic Regression improves NDCG@10 on Amazon Video Games, with a positive paired confidence interval and a Holm-adjusted p-value below 0.01.
+| Dataset | Baseline v1 Recall | Deep RRF @1,000 | Best Recall @1,000 | Best retrieval configuration |
+|:---|---:|---:|---:|:---|
+| **MovieLens 1M** | 26.22% | 83.30% | **83.54%** | RRF + Recency + ALS |
+| **RetailRocket** | 3.19% | 12.00% | **12.52%** | RRF + ALS |
+| **Amazon Video Games** | 8.52% | 21.55% | **25.55%** | RRF + Recency + ALS |
 
-On RetailRocket, none of the supervised models demonstrates a statistically supported difference from RRF. The other comparisons on MovieLens and Amazon are likewise inconclusive under the applied procedure.
+*Candidate Recall is the proportion of observed-positive targets included in the retrieved candidate sets.*
 
-These results are conditional on the sampled users, fitted models, and exploratory statistical assumptions. They do not establish universal superiority of any ranking method.
+The comparison with Baseline v1 reflects changes in candidate-pool size, source retrieval depth, and fusion strategy. It is not interpreted as the isolated causal effect of increasing pool size.
 
-### Candidate retrieval and coverage
+The deeper retrieval configurations substantially increase the proportion of relevant items available for subsequent ranking. However, **higher Candidate Recall does not necessarily produce higher NDCG@10**.
 
-A central finding is that **candidate availability constrains downstream ranking effectiveness**.
+Within each retrieval method, larger candidate pools preserve the original Top-10 ordering. Therefore, increasing candidate depth alone leaves the method's NDCG@10 unchanged, even when the potential for better reranking increases.
 
-| Dataset | Candidate Recall | Target catalog coverage | User coverage |
+![Candidate retrieval sensitivity — Amazon Video Games](reports/optimization/figures/amazon-video-games_candidate_recall.svg)
+
+*Candidate Recall across retrieval methods and candidate budgets. The full report includes equivalent plots for MovieLens and RetailRocket.*
+
+### What the optimization experiments reveal
+
+**1. MovieLens — Popularity is an exceptionally strong retrieval baseline.**
+
+At 1,000 candidates, popularity alone recovers **83.21%** of observed-positive targets, compared with **83.54%** for the best ALS-enhanced fusion.
+
+The additional recovery is approximately **0.33 percentage points**.
+
+Although ALS introduces new collaborative signals, the incremental coverage gain over popularity is small in this dataset.
+
+**2. RetailRocket — Cold start dominates collaborative retrieval.**
+
+Candidate Recall increases from 3.19% in Baseline v1 to 12.52% under the best expanded retrieval configuration.
+
+However, the original evaluation identifies 929 users without retained training history among the 1,000 sampled users.
+
+Standalone ALS provides candidates to only 5.2% of users in the optimization experiment.
+
+These results demonstrate why collaborative retrieval must be complemented by non-personalized fallback strategies in sparse interaction environments.
+
+**3. Amazon Video Games — Recency provides a competitive quality–cost trade-off.**
+
+Recent Popularity achieves **25.38% Candidate Recall** at 1,000 candidates, close to the 25.55% obtained by the more expensive RRF + Recency + ALS configuration.
+
+Nevertheless, the ALS-enhanced fusion improves initial Top-10 ranking quality. Recent Popularity reaches NDCG@10 of 0.0099, compared with 0.0132 for RRF + Recency + ALS.
+
+The choice therefore involves a trade-off between candidate coverage, ranking effectiveness, and retrieval cost.
+
+### Ranking sensitivity and feature ablations
+
+The optimization study also examines whether the previously trained rankers benefit from deeper candidate pools.
+
+These experiments use **200 users per dataset**, with the original ranking models kept frozen.
+
+On MovieLens, RRF remains ahead of the supervised models, achieving NDCG@10 of approximately 0.3276 in the 200-user cohort.
+
+On RetailRocket, LightGBM and LambdaMART deteriorate when evaluated on substantially larger candidate pools. Both reach NDCG@10 of zero at depths of 500 and 1,000 in this cohort.
+
+On Amazon, LightGBM achieves approximately 0.0212 NDCG@10 at depth 1,000, compared with 0.0132 for RRF.
+
+These findings illustrate that expanding the candidate pool changes the distribution of examples presented to the rankers. A model trained on smaller pools may not generalize effectively to deeper retrieval configurations.
+
+The feature-ablation experiments independently retrain all three supervised models after removing groups of historical, retrieval, or interaction features.
+
+The analyses reveal model-specific dependencies:
+
+- **MovieLens:** LightGBM loses 0.0155 NDCG@10 when retrieval-signal features are removed.
+- **RetailRocket:** Only 106 informative ranking groups are available during training, limiting the evidence available for supervised learning.
+- **Amazon:** Removing retrieval signals reduces Logistic Regression by approximately 0.0020 NDCG@10, while removing feature interactions improves its observed score by approximately 0.0017.
+
+The ablation differences are exploratory. They identify promising directions for model simplification and feature engineering, but do not establish statistically confirmed feature importance.
+
+### Computational trade-offs
+
+Retrieval diversification increases computational costs, particularly when ALS is included.
+
+| Dataset | Deep RRF P95 | Best-recall fusion P95 | Relative cost |
 |:---|---:|---:|---:|
-| MovieLens 1M | 26.22% | 99.95% | 100% |
-| RetailRocket | 3.19% | 92.67% | 100% |
-| Amazon Video Games | 8.52% | 61.61% | 100% |
+| MovieLens 1M | 0.86 ms | 3.10 ms | ~3.6× |
+| RetailRocket | 0.63 ms | 20.98 ms | ~33.3× |
+| Amazon Video Games | 0.69 ms | 11.24 ms | ~16.3× |
 
-Candidate Recall measures the proportion of observed-positive targets retrieved before reranking. Target catalog coverage measures whether those targets are present in the fitted retrieval catalog.
+These timings measure full-depth, per-user retrieval generation. They exclude downstream feature construction, supervised reranking, network communication, and complete service latency.
 
-Although all sampled users receive candidates, many positive targets remain unretrieved.
+The additional retrieval cost is not always accompanied by a proportionate increase in relevant-candidate coverage.
 
-For MovieLens, nearly every target belongs to the training catalog, but candidate generation retrieves only about one-quarter of the observed positives.
+For example, recent popularity on Amazon achieves nearly the same Candidate Recall as the highest-coverage ALS fusion at a substantially lower retrieval cost, although its initial NDCG@10 is also lower.
 
-For RetailRocket, most targets are catalog-available, yet candidate recall remains extremely low. The segment analysis identifies **929 users without retained training history** among the 1,000 evaluated users, highlighting the importance of non-personalized retrieval.
+### Experimental conclusions
 
-For Amazon, target catalog coverage of 61.61% introduces an additional limitation: a substantial proportion of relevant items is unavailable to the fitted retrieval index.
+The combined experiments support four findings:
 
-These findings explain why improving the second-stage ranker alone cannot solve the complete recommendation problem.
+1. **Candidate retrieval is a primary constraint on recommendation quality.** Recovering relevant items is necessary before a ranker can place them in useful positions.
+2. **Deeper candidate pools improve recovery but not necessarily Top-10 quality.** Ranking models must effectively exploit the additional candidates.
+3. **Model complexity should be justified empirically.** Simple methods remain competitive, while ALS and learning-to-rank introduce costs that vary substantially across datasets.
+4. **Cold-start behavior and historical availability determine which algorithms are applicable.** Collaborative methods cannot substitute for adequate fallback strategies.
 
-**A ranker cannot reorder relevant items that were never retrieved.**
+The experiments demonstrate the importance of evaluating retrieval and ranking as separate, interconnected components rather than optimizing either stage in isolation.
 
-### Computational efficiency
+### Detailed experimental reports
 
-The benchmark measures warm, in-process reranking latency, including model scoring and candidate ordering.
+| Study | Documentation |
+|:---|:---|
+| **Baseline v1** | [Frozen benchmark and configurations](reports/baselines/v1/README.md) |
+| **Statistical evaluation** | [Stage 06 — Ranking benchmark](reports/benchmark/README.md) |
+| **Retrieval optimization and ablations** | [Stage 07 — Complete analysis and visualizations](reports/optimization/README.md) |
 
-| Dataset | RRF P95 | Logistic P95 | LightGBM P95 | LambdaMART P95 |
-|:---|---:|---:|---:|---:|
-| MovieLens 1M | 0.017 ms | 0.241 ms | 0.381 ms | 0.377 ms |
-| RetailRocket | 0.012 ms | 0.241 ms | 0.411 ms | 0.397 ms |
-| Amazon Video Games | 0.023 ms | 0.269 ms | 0.454 ms | 0.428 ms |
+The optimization report contains the full set of 12 figures, candidate-depth analyses, ALS comparisons, cold-start diagnostics, feature-ablation results, and computational-cost measurements.
 
-All learned rankers introduce additional scoring overhead relative to RRF.
+**Evaluation scope:** All reported findings use chronological validation data. Baseline statistical comparisons follow their declared paired evaluation protocol; optimization and ablation comparisons are exploratory. Results are interpreted within each dataset, and no causal online impact or final-test performance is claimed.
 
-Logistic Regression is the lowest-latency supervised approach in these experiments. Its improvement on Amazon therefore represents a favorable trade-off between ranking quality and reranking cost within the measured scope.
 
-The reported latency excludes candidate retrieval, feature construction, data loading, and network overhead. Training elapsed times represent complete pipeline operations rather than isolated estimator fitting times.
 
-### Interpretation
+---
 
-The experimental evidence highlights three practical conclusions.
 
-**Retrieval quality is a major constraint.** Even strong ranking models cannot compensate for missing relevant candidates, particularly in sparse and cold-start settings.
+## Production-oriented inference
 
-**The learning objective is not sufficient to guarantee improvement.** LambdaMART optimizes a ranking-specific objective, yet it does not consistently outperform pointwise classification or RRF under the evaluated conditions.
+The project includes a working FastAPI service that computes **on-demand Top-K recommendations** from frozen training-time user histories, the fitted Popularity + Item-Item kNN retrieval index, RRF candidate fusion, and three supervised rankers. The service uses the same 19-feature schema established in the ranking experiments and does not access held-out validation or test targets.
 
-**Statistical evidence and computational costs matter.** Small numerical improvements do not necessarily justify additional model complexity. Paired evaluation, uncertainty estimates, and latency measurements provide a stronger basis for comparing recommendation strategies.
+The complete automated test suite passed on macOS with Python 3.13.2 (**62 passed; 10 dependency deprecation warnings**), including HTTP endpoint tests and an integration check of feature parity with the Stage 05 pipeline. Serving bundles were successfully generated and checksum-verified for all three datasets:
 
-The complete reports include model-specific confidence intervals, paired comparisons, user-activity segmentation, catalog coverage, inference timing, and experimental provenance.
+- **MovieLens 1M:** 4,870 historical users and 700,144 indexed user-item pairs.
+- **RetailRocket:** 978,921 historical users and 1,496,559 indexed user-item pairs.
+- **Amazon Video Games:** 79,333 historical users and 570,210 indexed user-item pairs.
 
-**[Explore detailed benchmark results](reports/benchmark/README.md)**
+The API starts successfully with all three bundles loaded. Swagger UI exposes `GET /health`, `GET /models`, `POST /recommend`, and `GET /metrics`. Real MovieLens requests returned Top-K recommendations using RRF and Logistic Regression, including a verified popularity fallback for an identifier absent from the frozen snapshot.
+
+![FastAPI Swagger UI](reports/serving/figures/swagger-ui.png)
+
+To reproduce the local demo:
+
+```bash
+python -m scripts.build_serving_bundle --dataset movielens-1m
+python -m uvicorn api.main:app --host 127.0.0.1 --port 8000
+```
+
+Open `http://127.0.0.1:8000/docs` to explore the API. The service performs real inference from saved models rather than returning precomputed validation predictions. Its historical snapshots are intentionally frozen; live data updates, container deployment verification, and production-scale load testing are outside the demonstrated runtime scope.
+
+**[API architecture, verified execution, bundle statistics, and reproducibility](reports/serving/README.md)**
+
+
 
 ---
 
@@ -385,17 +474,51 @@ The resulting reports include:
 
 The complete results are available under [`reports/benchmark/`](reports/benchmark/README.md).
 
+
+
+### Retrieval optimization and ablation studies
+
+The optimization experiments extend the frozen Baseline v1 using configurable candidate depths, additional retrieval sources, retrained feature ablations, and LambdaMART hyperparameter sensitivity.
+
+Users reproduce the experiments with:
+
+```bash
+python -m scripts.run_optimization \
+  --dataset movielens-1m \
+  --experiment all
+```
+
+The same workflow supports `retailrocket` and `amazon-video-games`.
+
+Implicit ALS is configured independently in `configs/optimization.toml` and requires the optional `implicit` dependency.
+
+The experiment artifacts are stored under `data/processed/<dataset>/optimization/`, preserving the original ranking and benchmark outputs.
+
+Users regenerate the complete visualization suite from the experimental CSV files:
+
+```bash
+python -m scripts.plot_optimization
+```
+
+The figures and aggregate analysis are published under [`reports/optimization/`](reports/optimization/README.md).
+
 ### Automated verification
 
-The implementation includes synthetic tests for data ingestion, validation, exploratory analysis, temporal partitioning, retrieval, ranking, and statistical evaluation.
+The complete automated test suite has been executed successfully on macOS using Python 3.13.2.
 
-Users execute the complete suite with:
+**Verification result: 52 passed, 9 third-party deprecation warnings.**
 
 ```bash
 python -m pytest tests/ -v
 ```
 
-Experiment configurations, random seeds, temporal boundaries, artifact fingerprints, and statistical procedures are recorded to support reproducibility.
+The tests cover ingestion, exploratory analysis, chronological preprocessing, retrieval, feature engineering, supervised ranking, statistical evaluation, experiment integrity, and optimization.
+
+
+
+
+
+
 
 ---
 
@@ -414,6 +537,33 @@ This design supports controlled algorithmic comparisons but has important limita
 **Cross-dataset values are not directly comparable.** The datasets differ in feedback mechanisms, relevance definitions, historical coverage, and candidate availability. Model comparisons are therefore interpreted within each dataset.
 
 Finally, offline ranking improvements do not establish causal effects on click-through rate, purchases, revenue, retention, or user satisfaction.
+
+---
+
+
+
+
+
+
+## Production-oriented inference
+
+The recommendation benchmark includes a FastAPI inference service that loads frozen training-time retrieval indexes and supervised rankers. Each request retrieves candidates, constructs the same 19 historical features used in training, and returns fresh Top-K recommendations from RRF, Logistic Regression, LightGBM Classifier, or LambdaMART.
+
+The service exposes `GET /health`, `GET /models`, `POST /recommend`, and `GET /metrics`. It implements cold-start fallback, time-safe historical feature snapshots, model-bundle integrity checks, and aggregate in-process performance monitoring.
+
+Reproducible bundles are generated independently for MovieLens, RetailRocket, and Amazon using the original Stage 03 training boundaries. No validation or final-test labels enter the serving artifacts. The default deployed methods reflect the Stage 06 validation findings; exploratory Stage 07 models are not automatically promoted.
+
+```bash
+python -m scripts.build_serving_bundle --dataset movielens-1m
+python -m scripts.smoke_serving --dataset movielens-1m
+python -m uvicorn api.main:app --host 127.0.0.1 --port 8000
+```
+
+The API is a functioning, locally deployable inference system based on **frozen historical snapshots**, rather than a continuously updated online feature store. Private user histories remain in local, gitignored bundles and are not embedded in Docker images.
+
+**[Explore the inference API, setup and limitations](reports/serving/README.md)**
+
+
 
 ---
 

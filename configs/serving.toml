@@ -1,0 +1,15 @@
+# They serve frozen, pre-validation historical snapshots.
+
+[serving]
+bundle_root = "artifacts/serving"
+
+candidate_budget = 200
+max_top_k = 50
+
+require_bundle = true
+
+# Defaults follow the Stage 06 validation findings.
+[default_models]
+movielens-1m = "rrf"
+retailrocket = "rrf"
+amazon-video-games = "logistic"
