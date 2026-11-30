@@ -1,0 +1,20 @@
+# They reuse the previously fitted retrieval configuration for both folds.
+# They reserve outer validation strictly for model comparison.
+
+[ranking]
+inner_history_fraction = 0.80
+
+max_train_users = 2000
+max_eval_users = 1000
+max_candidates = 200
+
+top_k = 10
+min_informative_groups = 10
+
+n_estimators = 160
+learning_rate = 0.05
+num_leaves = 15
+min_child_samples = 10
+
+n_jobs = 4
+seed = 42

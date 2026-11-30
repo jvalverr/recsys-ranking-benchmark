@@ -1,0 +1,46 @@
+{
+  "baseline": "v1",
+  "git_revision_before_snapshot": "adf97ebca0d65c83bae659436bf0795579b300f6",
+  "immutable": true,
+  "datasets": [
+    "movielens-1m",
+    "retailrocket",
+    "amazon-video-games"
+  ],
+  "source_sha256": {
+    "src/recsys/preprocessing.py": "c4af667f5988cb8a4a1dd421a32be9ae0f5d3b7791f48da10523fa39e1e6ac02",
+    "src/recsys/splitting.py": "05af285fc5753cb8a744e92b03dc033c69432a0e566e43726e7355adfafc88c7",
+    "src/recsys/retrieval.py": "de9ff8960398ffe7e9878ca49770788b714099787d4373829e4cef0a9cfe9a37",
+    "src/recsys/candidates.py": "620b51790c041e8f87daf89ee2a6d715c93f1f772dfc38cc141d246e5bae2113",
+    "src/recsys/features.py": "c4c2d8f5a04081c8e5447581cccc9112750a51201d679b0281094661341bb3cc",
+    "src/recsys/ranking.py": "b69b52bfe7bb06fd394c0ac98f9e6fde3fa2db6dac70a056bcafd958f4278056",
+    "src/recsys/evaluation.py": "dc1abdee19be468879a9574c6714bd57976905a6f034c7abcbfcfef54201d320",
+    "src/recsys/experiments.py": "97cdb9ad039093023d45bc06f05e11e23cbaf199b1f6598d2cda8046e1ce7eee",
+    "scripts/prepare_modeling.py": "386e68f718784fe1732f858cedb5ed7c79490b584ef411b007ee96f44e5bbf52",
+    "scripts/run_retrieval.py": "0579592feb5d7a56de8ce0feb894109d2c2a427f7471d797d9c2f5c64860e331",
+    "scripts/run_ranking.py": "fd5d4fe0ae62855c3274d20975ee15de4b2e3eebd80cfa5530e888cfab7a6dcd",
+    "scripts/benchmark.py": "25599e95165005dd596f370796d5953723a92f2cb5fb06fdfd206c38466af370",
+    "configs/modeling.toml": "c6b064bcf894f8c74d67423b952e5e4af3e39b04a58d6f1306db81e3e2728012",
+    "configs/retrieval.toml": "54674fb8027735653f6abe312b3b684893a0405bb7acacda4060528586ca46ce",
+    "configs/ranking.toml": "4d10e1c06432f7eb64f75c4bf86624798c727ae7d62de912c09c12167ec5110c",
+    "configs/evaluation.toml": "78db7f03594b27b389b0a58a8eb3154d60d2f3c27acbfd9fd442e94b6242ce7d",
+    "data/processed/movielens-1m/benchmark/validation/summary.json": "b6ecb2d1601ee17bc44881c1f6c0f754c06a66d4b899b91f2a48024f805cd79d",
+    "reports/benchmark/movielens-1m_validation.md": "263cc76886642678fdbd638a100a49410a3f139f854003b1568e66e67689df1e",
+    "artifacts/retrieval/movielens-1m/fit_manifest.json": "592c8d9a61280975ec562745c4081bdd56c1667b4e063ac87c5da46bc73ac65d",
+    "artifacts/ranking/movielens-1m/fit_summary.json": "638a822186926b3f1664ffbf3231ad270229b99b3b9b04722b77bc57f56e5e6f",
+    "data/processed/retailrocket/benchmark/validation/summary.json": "5fbd6ec97d9ca0fa2b2982d83af2c7471b0830507567d1a2f0dda57837bd9a5d",
+    "reports/benchmark/retailrocket_validation.md": "ce15c8185c2fbc6ac851436956390f41a88266a655b4d1aed6bba4372d07a88c",
+    "artifacts/retrieval/retailrocket/fit_manifest.json": "cf1cd717f425a7bcf3a401a313b010ef2f6fab0794aa8a20d2b3b813eda92402",
+    "artifacts/ranking/retailrocket/fit_summary.json": "ea0fd52a39608c955e7ed255d51259ef0303bf19ec2f68d04ca530474271306a",
+    "data/processed/amazon-video-games/benchmark/validation/summary.json": "fa73171da71d8f76df883cf25c75816cb29447d92f852e2cf582aeab9d6363db",
+    "reports/benchmark/amazon-video-games_validation.md": "4af9ac9dfb321d38dba42ddf17adb76ddeb406577c09f6750fa17893337bfa75",
+    "artifacts/retrieval/amazon-video-games/fit_manifest.json": "4c76e20cd0b30563bd8b4ddf9c5ce1bffb0f1f005de54a39f792c4bdd2e37727",
+    "artifacts/ranking/amazon-video-games/fit_summary.json": "201bb7430da41d77982000ab0981f2633ce3f29d462a7175dc6cfbfc416bbf83"
+  },
+  "notes": [
+    "Only aggregate reports, configuration copies and fingerprints are archived.",
+    "Full user-level records, model binaries and raw datasets are NOT committed.",
+    "A git commit/tag is required to recover executable source at this revision.",
+    "Future optimization results must retain their own separate configuration."
+  ]
+}

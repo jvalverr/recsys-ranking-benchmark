@@ -1,0 +1,345 @@
+{
+  "dataset": "amazon-video-games",
+  "split": "validation",
+  "evaluation": {
+    "k": 10,
+    "confidence_level": 0.95,
+    "bootstrap_replicates": 2000,
+    "permutation_replicates": 5000,
+    "min_segment_users": 30,
+    "seed": 42,
+    "latency_queries": 100,
+    "latency_repeats": 3,
+    "latency_warmups": 1
+  },
+  "analysis_population": {
+    "selection": "Stage 05 deterministic positive-target-user sample",
+    "selected_users": 1000,
+    "positive_target_users_full_window": 32995,
+    "no_final_test_access": true
+  },
+  "coverage": {
+    "evaluated_users": 1000,
+    "users_with_any_candidates": 1000,
+    "users_with_full_top_k": 1000,
+    "observed_positive_targets": 3053,
+    "retrieved_positive_targets": 260,
+    "candidate_recall_micro": 0.08516213560432362,
+    "target_catalog_coverage": 0.6161152964297413,
+    "target_eligible_coverage": 0.6161152964297413,
+    "user_coverage": 1.0,
+    "full_top_k_user_coverage": 1.0,
+    "catalog_size": 17974,
+    "catalog_coverage_at_k": {
+      "rrf": 0.0280961388672527,
+      "logistic": 0.06743073328140647,
+      "lightgbm_classifier": 0.06676310225881829,
+      "lambdamart": 0.057694447535328805
+    }
+  },
+  "model_metric_intervals": [
+    {
+      "method": "rrf",
+      "metric": "observed_precision",
+      "mean": 0.0052,
+      "ci_low": 0.003800000000000002,
+      "ci_high": 0.006799999999999994,
+      "users": 1000
+    },
+    {
+      "method": "rrf",
+      "metric": "recall",
+      "mean": 0.015501129426129424,
+      "ci_low": 0.010343272283272283,
+      "ci_high": 0.02158127518315018,
+      "users": 1000
+    },
+    {
+      "method": "rrf",
+      "metric": "map",
+      "mean": 0.005425707671957672,
+      "ci_low": 0.0029688741732804232,
+      "ci_high": 0.008714414351851846,
+      "users": 1000
+    },
+    {
+      "method": "rrf",
+      "metric": "ndcg",
+      "mean": 0.010579658598398779,
+      "ci_low": 0.007009844490309598,
+      "ci_high": 0.01489571560413646,
+      "users": 1000
+    },
+    {
+      "method": "logistic",
+      "metric": "observed_precision",
+      "mean": 0.0066,
+      "ci_low": 0.004900000000000001,
+      "ci_high": 0.008399999999999989,
+      "users": 1000
+    },
+    {
+      "method": "logistic",
+      "metric": "recall",
+      "mean": 0.020513535441167022,
+      "ci_low": 0.014373363135402606,
+      "ci_high": 0.02730740967000834,
+      "users": 1000
+    },
+    {
+      "method": "logistic",
+      "metric": "map",
+      "mean": 0.006990548941798942,
+      "ci_low": 0.0043925949074074076,
+      "ci_high": 0.01026206134259259,
+      "users": 1000
+    },
+    {
+      "method": "logistic",
+      "metric": "ndcg",
+      "mean": 0.013735357254935238,
+      "ci_low": 0.009733972589645552,
+      "ci_high": 0.01830571307755597,
+      "users": 1000
+    },
+    {
+      "method": "lightgbm_classifier",
+      "metric": "observed_precision",
+      "mean": 0.0048,
+      "ci_low": 0.003500000000000002,
+      "ci_high": 0.006299999999999994,
+      "users": 1000
+    },
+    {
+      "method": "lightgbm_classifier",
+      "metric": "recall",
+      "mean": 0.020646654222970014,
+      "ci_low": 0.013910529678654679,
+      "ci_high": 0.028595452924268707,
+      "users": 1000
+    },
+    {
+      "method": "lightgbm_classifier",
+      "metric": "map",
+      "mean": 0.006198511904761905,
+      "ci_low": 0.003955648313492064,
+      "ci_high": 0.008816432539682537,
+      "users": 1000
+    },
+    {
+      "method": "lightgbm_classifier",
+      "metric": "ndcg",
+      "mean": 0.012143185945773061,
+      "ci_low": 0.008426852720808394,
+      "ci_high": 0.016356266051918533,
+      "users": 1000
+    },
+    {
+      "method": "lambdamart",
+      "metric": "observed_precision",
+      "mean": 0.005900000000000001,
+      "ci_low": 0.004300000000000001,
+      "ci_high": 0.007499999999999991,
+      "users": 1000
+    },
+    {
+      "method": "lambdamart",
+      "metric": "recall",
+      "mean": 0.02068802849197586,
+      "ci_low": 0.014097950883181148,
+      "ci_high": 0.02807236623026096,
+      "users": 1000
+    },
+    {
+      "method": "lambdamart",
+      "metric": "map",
+      "mean": 0.005877398589065256,
+      "ci_low": 0.003782191909171076,
+      "ci_high": 0.008296532407407404,
+      "users": 1000
+    },
+    {
+      "method": "lambdamart",
+      "metric": "ndcg",
+      "mean": 0.012312190024883233,
+      "ci_low": 0.008678189362396652,
+      "ci_high": 0.016416708417984212,
+      "users": 1000
+    }
+  ],
+  "paired_comparisons_vs_rrf": [
+    {
+      "method": "logistic",
+      "baseline": "rrf",
+      "metric": "ndcg",
+      "mean_difference": 0.0031556986565364595,
+      "ci_low": 0.001225060684046648,
+      "ci_high": 0.005375198433220367,
+      "p_value_signflip": 0.001799640071985603,
+      "users": 1000,
+      "p_value_holm": 0.005398920215956809
+    },
+    {
+      "method": "lightgbm_classifier",
+      "baseline": "rrf",
+      "metric": "ndcg",
+      "mean_difference": 0.0015635273473742837,
+      "ci_low": -0.0027434496743546605,
+      "ci_high": 0.005800507245335875,
+      "p_value_signflip": 0.4741051789642072,
+      "users": 1000,
+      "p_value_holm": 0.9218156368726255
+    },
+    {
+      "method": "lambdamart",
+      "baseline": "rrf",
+      "metric": "ndcg",
+      "mean_difference": 0.0017325314264844546,
+      "ci_low": -0.0029289115201774117,
+      "ci_high": 0.006254769877011205,
+      "p_value_signflip": 0.46090781843631273,
+      "users": 1000,
+      "p_value_holm": 0.9218156368726255
+    }
+  ],
+  "segments": [
+    {
+      "dimension": "activity_segment",
+      "segment": "1-2_events",
+      "users": 186,
+      "candidate_recall_macro": 0.0840768475849121,
+      "rrf_ndcg_at_k": 0.01640290995958294,
+      "logistic_ndcg_at_k": 0.023491108918949323,
+      "lightgbm_classifier_ndcg_at_k": 0.011051582820994856,
+      "lambdamart_ndcg_at_k": 0.011522648047220073
+    },
+    {
+      "dimension": "activity_segment",
+      "segment": "10+_events",
+      "users": 87,
+      "candidate_recall_macro": 0.1191520467836257,
+      "rrf_ndcg_at_k": 0.0077206983743704485,
+      "logistic_ndcg_at_k": 0.010372918693319319,
+      "lightgbm_classifier_ndcg_at_k": 0.005321794804045116,
+      "lambdamart_ndcg_at_k": 0.005530303308662578
+    },
+    {
+      "dimension": "activity_segment",
+      "segment": "3-9_events",
+      "users": 458,
+      "candidate_recall_macro": 0.09279610076840598,
+      "rrf_ndcg_at_k": 0.009716102806653826,
+      "logistic_ndcg_at_k": 0.01298000877832606,
+      "lightgbm_classifier_ndcg_at_k": 0.016203495478474,
+      "lambdamart_ndcg_at_k": 0.014795052375453891
+    },
+    {
+      "dimension": "activity_segment",
+      "segment": "new_user",
+      "users": 269,
+      "candidate_recall_macro": 0.05494732131495974,
+      "rrf_ndcg_at_k": 0.00894810967248576,
+      "logistic_ndcg_at_k": 0.009363282710849623,
+      "lightgbm_classifier_ndcg_at_k": 0.008191057486895914,
+      "lambdamart_ndcg_at_k": 0.010824190008508447
+    },
+    {
+      "dimension": "personalization_segment",
+      "segment": "has_positive_train_history",
+      "users": 701,
+      "candidate_recall_macro": 0.09645882435506281,
+      "rrf_ndcg_at_k": 0.01145014086541712,
+      "logistic_ndcg_at_k": 0.01579253331793721,
+      "lightgbm_classifier_ndcg_at_k": 0.01417944576576043,
+      "lambdamart_ndcg_at_k": 0.013257474722150065
+    },
+    {
+      "dimension": "personalization_segment",
+      "segment": "no_positive_train_history",
+      "users": 299,
+      "candidate_recall_macro": 0.05240243957767281,
+      "rrf_ndcg_at_k": 0.008538828935589887,
+      "logistic_ndcg_at_k": 0.008912345816258377,
+      "lightgbm_classifier_ndcg_at_k": 0.007369212254096993,
+      "lambdamart_ndcg_at_k": 0.01009598744032119
+    },
+    {
+      "dimension": "target_availability_segment",
+      "segment": "all_targets_eligible",
+      "users": 391,
+      "candidate_recall_macro": 0.14613854833938292,
+      "rrf_ndcg_at_k": 0.014540151871870832,
+      "logistic_ndcg_at_k": 0.01793469230074229,
+      "lightgbm_classifier_ndcg_at_k": 0.018760258080267822,
+      "lambdamart_ndcg_at_k": 0.01769784992799653
+    },
+    {
+      "dimension": "target_availability_segment",
+      "segment": "some_targets_not_eligible",
+      "users": 609,
+      "candidate_recall_macro": 0.04293233646293019,
+      "rrf_ndcg_at_k": 0.008036878844823125,
+      "logistic_ndcg_at_k": 0.011039232455410513,
+      "lightgbm_classifier_ndcg_at_k": 0.00789478659505475,
+      "lambdamart_ndcg_at_k": 0.008854401811225928
+    }
+  ],
+  "latency": [
+    {
+      "method": "rrf",
+      "queries": 100,
+      "calls": 300,
+      "p50_ms": 0.017917,
+      "p95_ms": 0.022833,
+      "mean_ms": 0.015941683333333335
+    },
+    {
+      "method": "logistic",
+      "queries": 100,
+      "calls": 300,
+      "p50_ms": 0.24095850000000002,
+      "p95_ms": 0.26934230000000003,
+      "mean_ms": 0.24288806333333335
+    },
+    {
+      "method": "lightgbm_classifier",
+      "queries": 100,
+      "calls": 300,
+      "p50_ms": 0.381896,
+      "p95_ms": 0.45434440000000004,
+      "mean_ms": 0.3778071
+    },
+    {
+      "method": "lambdamart",
+      "queries": 100,
+      "calls": 300,
+      "p50_ms": 0.3684795,
+      "p95_ms": 0.42757290000000003,
+      "mean_ms": 0.36158446
+    }
+  ],
+  "cost": {
+    "retrieval_fit_elapsed_s": 0.9662,
+    "ranking_fit_elapsed_s": 4.115,
+    "retrieval_disk_mb": 1.503083,
+    "ranking_disk_mb": 0.580657,
+    "cost_scope": "full-pipeline training elapsed and compressed artifact footprint; not per-estimator fit time or RAM",
+    "latency_scope": "warm in-process reranking (model scoring plus ordering); excludes retrieval, feature generation, and I/O"
+  },
+  "runtime": {
+    "python": "3.13.2",
+    "platform": "macOS-14.5-arm64-arm-64bit-Mach-O"
+  },
+  "provenance": {
+    "candidate_scores_sha256": "1c01cf8cb7d3ce86c4d8e7095e944e483a8f2e573d135115c1ea9ddf9f80c6f1",
+    "user_metrics_sha256": "49318977f74b0067dd08dad0a8fd25fdb24ec36f6aec8523f589c2948fc10758",
+    "model_fit_summary_sha256": "201bb7430da41d77982000ab0981f2633ce3f29d462a7175dc6cfbfc416bbf83",
+    "retrieval_neighbors_sha256": "271d2153812dde6f521c3cdf8f46babd0cf2f14a1840ca81b9cb72e09e6fafd3"
+  },
+  "limitations": [
+    "User-bootstrap uncertainty conditions on one fitted model and a sampled positive-target cohort.",
+    "Observed-hit Precision@K is not unbiased relevance or CTR.",
+    "Only paired RRF comparisons on primary NDCG@K receive exploratory Holm-adjusted p-values.",
+    "No final test split was loaded or evaluated."
+  ]
+}
