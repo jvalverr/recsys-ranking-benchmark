@@ -237,3 +237,13 @@ Desktop.ini
 /logs/
 /tmp/
 /scratch/
+
+
+
+# ============================================================
+# API and Serving services
+# ============================================================
+
+artifacts/serving/
+*.sqlite
+.env
