@@ -346,6 +346,22 @@ python -m scripts.run_ranking evaluate --dataset amazon-video-games
 
 The workflow saves trained estimators, feature schemas, candidate scores, per-user evaluation metrics, and experiment manifests.
 
+
+#### Retrieval Optimization and Ablation Studies
+
+The project extends its validated two-stage recommendation benchmark with controlled experiments investigating candidate retrieval, model sensitivity, and feature contributions.
+
+They compare candidate budgets of 100, 200, 500, and 1,000 items, alongside multiple retrieval strategies based on popularity, collaborative similarity, recency, and optional implicit matrix factorization.
+
+The experiments also evaluate cold-start fallback behavior, the transfer of frozen rankers to deeper candidate pools, retrained feature-group ablations, and LambdaMART hyperparameter sensitivity.
+
+The original statistical benchmark remains preserved as **Baseline v1**, with versioned configurations, aggregate evaluation reports, and SHA-256 artifact fingerprints.
+
+All optimization experiments use chronological validation data. The final held-out test remains excluded from exploratory comparisons.
+
+**[Explore retrieval optimization experiments](reports/optimization/README.md)**
+
+
 ### 7. Statistical benchmarking
 
 The benchmark independently recalculates ranking metrics from saved predictions, verifies consistency with the ranking outputs, and generates statistical comparisons.

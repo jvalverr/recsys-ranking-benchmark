@@ -1,0 +1,36 @@
+[optimization]
+pool_sizes = [100, 200, 500, 1000]
+max_users = 1000
+max_rerank_users = 200
+seed = 42
+top_k = 10
+recency_half_life_days = 45.0
+paired_bootstrap_replicates = 1000
+min_segment_users = 30
+
+
+[als]
+enabled = true
+factors = 32
+regularization = 0.05
+alpha = 20.0
+iterations = 15
+min_user_events = 3
+min_item_users = 3
+max_train_users = 100000
+max_train_items = 40000
+max_matrix_nnz = 2000000
+max_factor_memory_mb = 256
+num_threads = 4
+seed = 42
+
+[ablations]
+# Retrain each ranker after zeroing one group consistently in both folds.
+enabled = true
+max_train_users = 2000
+max_validation_users = 1000
+
+[hyperparameters]
+enabled = true
+lambdamart_num_leaves = [7, 15, 31]
+lambdamart_min_child_samples = [5, 10, 30]
