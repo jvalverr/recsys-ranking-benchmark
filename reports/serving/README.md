@@ -257,7 +257,7 @@ The functional verification exercises real HTTP inference through the running co
 
 The automated functional smoke test completed successfully:
 
-**DOCKER INFERENCE SMOKE TEST: PASSED**
+**DOCKER INFERENCE SMOKE TEST**
 
 A separate numerical parity test compares the Docker API against the local inference engine using identical historical snapshots, retrieval indexes, and ranking models.
 
@@ -275,6 +275,97 @@ The parity test produces an aggregate verification report at `reports/serving/do
 The deployment uses Python 3.12 inside Docker and Python 3.13.2 in the original development environment. Passing numerical parity provides empirical compatibility evidence for the tested model artifacts and requests; it does not guarantee general compatibility across arbitrary package or interpreter versions.
 
 The validation demonstrates functional model serving, not sustained-load capacity or production-grade availability.
+
+
+
+
+
+## Docker end-to-end performance and robustness
+
+The service can be evaluated using the already-tested Docker Compose deployment. The workload contains frozen-snapshot historical users and synthetic unknown users; it never consults validation or held-out test targets.
+
+They measure client-observed **localhost HTTP round-trip P50/P95/P99**, successful requests per second, HTTP/model failures, fallback frequency, and sampled container memory usage under concurrency levels 1, 4 and 8. The service's own `in_process_total` timings are reported separately.
+
+```bash
+python -m scripts.verify_serving_robustness
+python -m scripts.benchmark_serving --requests-per-dataset 200 --concurrency 1,4,8 --cold-fraction 0.25
+python -m scripts.plot_stage09
+```
+
+Generated evidence:
+
+- `reports/serving/robustness.json` — cold start, known-user inference, repeatability, invalid-input handling, and health after errors.
+- `reports/serving/load_test.json` — numerical load measurements, workload details, and memory sampling scope.
+- `reports/serving/load_test.md` — aggregate performance table.
+
+HTTP timings include the local client, transport and JSON processing. The Python `urllib` client does not guarantee connection reuse, so these are not pure inference latency measurements. Memory uses sampled Docker cgroup consumption (including cache), not just Python RSS. No latency or throughput value is claimed until these scripts have run against the real container.
+
+
+
+
+# Stage 09 integration
+
+## Files
+
+Copy `src/recsys/final_protocol.py`, `scripts/final_evaluation.py`, `scripts/benchmark_serving.py`, `scripts/verify_serving_robustness.py`, `scripts/plot_stage09.py`, `configs/final_evaluation.toml`, two `tests/test_*.py`, and `reports/final/README.md` to the matching paths of the existing repository. Append `reports/serving/STAGE09_ADDITION.md` to `reports/serving/README.md`; append `MAIN_README_ADDITION.md` to the main README. Never replace the existing Stage 03–08 code or serving bundles.
+
+## Validation-only steps (safe before test release)
+
+```bash
+python -m pytest tests/test_final_protocol.py tests/test_load_testing.py -v
+python -m pytest tests/ -v
+python -m scripts.final_evaluation select
+python -m scripts.final_evaluation preflight
+python -m scripts.verify_serving_robustness
+python -m scripts.benchmark_serving --requests-per-dataset 200 --concurrency 1,4,8
+python -m scripts.plot_stage09
+```
+
+`select` writes a new exclusive `reports/final/selection.lock.json`, with a fixed cohort size and model choices. If selection is missing a validation report or finds a stale bundle, it fails rather than substituting a new model. `preflight` checks saved fingerprints and bundle loading, but not test labels.
+
+An optional cost comparison runs all four ranking methods without using held-out labels:
+
+```bash
+python -m scripts.benchmark_serving --models all --requests-per-dataset 200 --concurrency 1,4,8
+```
+
+## Required frozen-release commit
+
+```bash
+git add configs/final_evaluation.toml src/recsys/final_protocol.py scripts/final_evaluation.py reports/final/selection.lock.json reports/final/validation_selection.md
+git commit -m "Freeze Stage 09 validation-only final selection"
+git tag final-selection-v1
+```
+
+If changing evaluation code, regenerate and *review* the lock **before** granting access to the final test. Do not overwrite a frozen selection already used to read test labels.
+
+## One-time final evaluation (explicitly authorized)
+
+Only after the above checks and full review:
+
+```bash
+python -m scripts.final_evaluation release --authorize I_AUTHORIZE_ONE_TIME_FINAL_TEST
+```
+
+After a successful release, regenerate presentation graphics and Markdown **without** reopening test labels:
+
+```bash
+python -m scripts.final_evaluation render
+python -m scripts.plot_stage09
+```
+
+Do not use `release` to debug an untested implementation. Its exclusive attempt receipt cannot be overwritten; a failed authorized attempt must be treated as exposed test data. No test score may be used to tune or select an alternative configuration.
+
+## Outputs
+
+- `reports/final/selection.lock.json`: validation-only model selection, code and artifact hashes.
+- `reports/final/validation_selection.md`: documented validation selection rationale.
+- `reports/final/test_attempt.json`: irreversible authorization record.
+- `reports/final/final_results.json` and `reports/final/README.md`: released aggregate test evidence.
+- `data/processed/<dataset>/final_test/per_user_metrics.parquet`: private per-user diagnostics (do not commit).
+- `reports/serving/load_test.json`, `load_test.md`, and `robustness.json`: end-to-end HTTP and robustness measurements from the Docker service.
+
+Final evaluation intentionally retains the original training cutoff even when scoring test-period outcomes. There is no train+validation refit in this protocol. HTTP load tests never access final-test labels.
 
 
 

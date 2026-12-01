@@ -583,6 +583,20 @@ The service uses fixed historical snapshots rather than live-updating profiles. 
 
 ---
 
+
+### Final evaluation and serving robustness
+
+The project maintains a **validation-only, write-once model-selection protocol** for final held-out evaluation. It retains the original training-cutoff retrieval index and ranking models, freezes their artifact fingerprints, and requires an explicit Git-tagged release before accessing test outcomes. The final-test protocol selects RRF for MovieLens 1M and RetailRocket and Logistic Regression for Amazon Video Games, based on statistically supported differences against RRF in the frozen validation benchmark.
+
+The containerized API can be assessed under reproducible local HTTP workloads, measuring P50/P95/P99 client latency, throughput, Docker cgroup memory, cold-start fallback, and invalid-request handling. Performance artifacts are kept distinct from offline recommendation quality metrics.
+
+**[Final evaluation protocol and results](reports/final/README.md)** · **[Serving performance and robustness](reports/serving/README.md)**
+
+> The final held-out evaluation is reported only after the locked, explicitly authorized release. Local HTTP load testing is not a public-service availability or latency SLO.
+
+
+---
+
 ## References
 
 The benchmark's methodological design is informed by recent work on two-stage recommendation, rigorous offline evaluation, and reproducibility.
