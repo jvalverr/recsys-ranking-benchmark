@@ -1,0 +1,8 @@
+# They freeze the evaluation policy before any access to held-out test labels.
+[final]
+top_k = 10
+users_per_dataset = 1000
+seed = 42
+bootstrap_replicates = 2000
+selection_alpha = 0.05
+min_segment_users = 30
