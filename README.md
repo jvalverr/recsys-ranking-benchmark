@@ -565,6 +565,22 @@ The API is a functioning, locally deployable inference system based on **frozen 
 
 
 
+### Containerized model serving
+
+The recommendation API is packaged as a Docker Compose service using a Python 3.12 runtime and pinned model-serving dependencies.
+
+The deployment mounts the three frozen model bundles in read-only mode and exposes the application exclusively through `127.0.0.1:8000`.
+
+**Docker build, container startup, and readiness have been verified.** The running service reports all three datasets loaded successfully.
+
+The deployment supports reproducible functional verification through `scripts/verify_docker.py`, which exercises the real HTTP interface, cold-start fallback, historical-user retrieval, supervised reranking, input validation, and operational metrics.
+
+Users start and validate the container using `docker compose up -d`, followed by `python -m scripts.verify_docker`.
+
+The service uses fixed historical snapshots rather than live-updating profiles. It is designed for reproducible model-serving demonstrations and controlled engineering evaluations, not as a publicly deployed, continuously learning recommendation platform.
+
+**[Explore the serving architecture, Docker verification, and deployment instructions](reports/serving/README.md)**
+
 ---
 
 ## References

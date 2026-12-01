@@ -1,0 +1,46 @@
+{
+  "status": "passed",
+  "verified_at_utc": "2026-12-01T20:22:41.897245+00:00",
+  "comparison": "host direct engine versus Docker HTTP API, same frozen bundles",
+  "datasets": [
+    "movielens-1m",
+    "retailrocket",
+    "amazon-video-games"
+  ],
+  "models": [
+    "rrf",
+    "logistic",
+    "lightgbm_classifier",
+    "lambdamart"
+  ],
+  "user_scenarios": [
+    "unknown",
+    "historical"
+  ],
+  "top_k": 10,
+  "compared_scenarios": 24,
+  "compared_recommendations": 240,
+  "max_absolute_score_difference": 5.551115123125783e-17,
+  "score_relative_tolerance": 1e-05,
+  "score_absolute_tolerance": 1e-06,
+  "deterministic_repeat": true,
+  "host_versions": {
+    "python": "3.13.2",
+    "numpy": "1.26.4",
+    "scikit_learn": "1.5.2",
+    "lightgbm": "4.6.0"
+  },
+  "docker_versions": {
+    "python": "3.12.16",
+    "numpy": "1.26.4",
+    "scikit_learn": "1.5.2",
+    "lightgbm": "4.6.0"
+  },
+  "notes": [
+    "No individual user identifiers or interaction histories are exported.",
+    "Timing values are intentionally excluded from numerical parity checks.",
+    "This is functional inference parity, not a stress or production load test.",
+    "Passing these inputs does not establish general Python-version portability.",
+    "No validation or final-test relevance labels are accessed."
+  ]
+}

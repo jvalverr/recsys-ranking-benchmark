@@ -1,0 +1,12 @@
+# They pin the dependencies used by the fitted Stage 05 models.
+# Regenerate after updating the trained model artifacts.
+fastapi==0.165.0
+uvicorn==0.55.0
+pydantic==2.10.6
+numpy==1.26.4
+pandas==2.2.3
+scipy==1.14.1
+scikit-learn==1.5.2
+lightgbm==4.6.0
+joblib==1.4.2
+duckdb==1.5.6

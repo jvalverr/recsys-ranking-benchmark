@@ -182,19 +182,100 @@ For local monitoring:
 curl -s http://127.0.0.1:8000/metrics | python -m json.tool
 ```
 
-## Deployment scope and limitations
 
-- **Historical consistency:** only pre-cutoff interactions are packaged; validation and final-test targets are excluded.
-- **Artifact integrity:** bundles are checksum-verified before trusted estimators are deserialized; the Stage 05 feature contract is checked at startup.
-- **Cold start:** unknown users receive popularity candidates; previously seen items follow the configured exclusion policy.
-- **Catalog constraint:** only items present in the fitted retrieval index can be recommended.
-- **Privacy:** snapshots contain historical interactions and must remain gitignored; operational metrics do not include user IDs.
-- **Optional API key:** when `RECSYS_API_KEY` is set, `/models`, `/recommend`, and `/metrics` require `X-API-Key`.
-- **Runtime scope:** serving bundles are frozen; there is no live event ingestion, automatic retraining, or external observability backend.
-- **Deployment validation:** Docker, sustained concurrency, HTTP-level latency, resource utilization and all-dataset known-user serving have not yet been demonstrated in the reported runs.
 
-The supplied Dockerfile expects `requirements-serving*.txt`, while the local environment currently uses a consolidated `requirements.txt`. Before building Docker, create a tested serving dependency file or update the Dockerfile accordingly; do not treat container deployment as verified until `docker compose build` and an actual containerized recommendation both succeed.
 
-The default model policy follows the Stage 06 validation results: RRF for MovieLens and RetailRocket, Logistic Regression for Amazon. Exploratory Stage 07 ALS variants are not silently promoted into the serving bundles.
+## Docker deployment and verification
+
+The FastAPI recommendation service is containerized with Docker Compose. The application runs using Python 3.12 and pinned serving dependencies, while the fitted model artifacts were originally generated in the Python 3.13.2 development environment.
+
+### Verified container startup
+
+The following operations have completed successfully:
+
+| Verification | Result |
+|:---|:---|
+| Docker image build | Completed |
+| Docker Compose service | Running |
+| Uvicorn startup | Completed |
+| Application readiness | Ready |
+| Loaded datasets | 3 |
+| HTTP port mapping | `127.0.0.1:8000 → 8000/tcp` |
+| `GET /health` | HTTP 200 |
+
+The observed readiness response is:
+
+`{"status":"ready","datasets_loaded":3,"snapshot_serving":true,"updating_live":false}`
+
+All three model bundles are loaded during application startup. The serving registry verifies bundle integrity and the model-library compatibility requirements before exposing the inference engines.
+
+### Functional verification
+
+The repository includes `scripts/verify_docker.py`, an automated test of the running Docker service.
+
+They verify the following behavior:
+
+1. The recommendation service is running as a Docker Compose container and responds to an internal HTTP readiness request.
+2. All three datasets expose usable recommendation models.
+3. Unknown users receive valid popularity-based recommendations.
+4. Logistic Regression generates scores using a persisted model.
+5. A historical MovieLens user activates collaborative retrieval and supervised reranking.
+6. Invalid requests are rejected, and operational counters reflect executed calls.
+
+Users execute the test from the repository root with `python -m scripts.verify_docker`.
+
+
+
+### Deployment characteristics
+
+The deployment separates immutable model artifacts from application code. The serving bundles are mounted from the host at `/models` in read-only mode, preventing their inclusion in the Docker image.
+
+The container filesystem is configured as read-only, with a temporary filesystem for runtime needs. The service runs as a non-privileged user and uses localhost-only port publishing.
+
+The model registry validates the saved feature schema and artifact fingerprints at startup. The service uses frozen training-cutoff histories, excluding validation and final-test targets.
+
+The deployment currently uses Python 3.12, while the training environment used Python 3.13.2. Although the container initializes successfully with the pinned model libraries, inference compatibility must be confirmed using actual supervised predictions.
+
+Operational metrics describe process-local, in-process recommendation execution. They do not represent network-level latency, sustained throughput, or production load-test results.
+
+Public deployment would additionally require authentication policy enforcement, TLS, rate limiting, external monitoring, privacy review, and validated model-release procedures.
+
+
+
+### Containerized Inference Validation
+
+The recommendation service has been validated through Docker Compose using the three frozen dataset-specific serving bundles.
+
+The functional verification exercises real HTTP inference through the running container and confirms:
+
+- Successful container startup and application readiness.
+- Model availability across all three datasets.
+- Popularity-based fallback for unknown users.
+- Collaborative retrieval for users with historical interactions.
+- Supervised ranking using persisted estimators.
+- Input validation and operational monitoring.
+
+The automated functional smoke test completed successfully:
+
+**DOCKER INFERENCE SMOKE TEST: PASSED**
+
+A separate numerical parity test compares the Docker API against the local inference engine using identical historical snapshots, retrieval indexes, and ranking models.
+
+They evaluate 24 combinations across three datasets, four ranking methods, and two user scenarios. The validation checks candidate identity, ranking positions, retrieval provenance, historical-profile diagnostics, and numerical score consistency.
+
+Users reproduce the tests with:
+
+```bash
+python -m scripts.verify_docker
+python -m scripts.verify_docker_parity
+```
+
+The parity test produces an aggregate verification report at `reports/serving/docker_inference_parity.json`, without disclosing user identifiers or interaction histories.
+
+The deployment uses Python 3.12 inside Docker and Python 3.13.2 in the original development environment. Passing numerical parity provides empirical compatibility evidence for the tested model artifacts and requests; it does not guarantee general compatibility across arbitrary package or interpreter versions.
+
+The validation demonstrates functional model serving, not sustained-load capacity or production-grade availability.
+
+
 
 [Back to the main project](../../README.md) | [Ranking benchmark](../benchmark/README.md) | [Retrieval optimization](../optimization/README.md)
