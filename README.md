@@ -597,6 +597,39 @@ The containerized API can be assessed under reproducible local HTTP workloads, m
 
 ---
 
+## Final evaluation and serving robustness (Stage 09)
+
+**Current status (December 2026):** the validation-only model selection is frozen; the full automated suite passed (**74 tests, 10 non-blocking dependency deprecation warnings**); and the preflight passed **without reading held-out test labels**. The frozen selection is recorded in Git tag [`final-selection-v1`](reports/final/PROTOCOL.md) (commit `c93e459`). **Final-test results have not yet been released.**
+
+| Dataset | Frozen method | Validation NDCG@10 |
+|:--|:--|--:|
+| MovieLens 1M | RRF | 0.298247 |
+| RetailRocket | RRF | 0.004482 |
+| Amazon Video Games | Logistic Regression | 0.013735 |
+
+Selection is based exclusively on the immutable Stage 06 Baseline v1 validation comparisons. A supervised method is promoted only if it demonstrates a positive paired NDCG@10 improvement with a positive confidence-interval lower bound and a Holm-adjusted p-value below 0.05. Stage 07 exploratory retrieval variants are not promoted into this frozen final-test protocol.
+
+The final evaluation reuses the original training-cutoff histories, retrieval indexes, feature contract, and fitted models. It performs **no training on validation** and reserves the held-out test set for a single explicitly authorized evaluation. The release procedure writes an exclusive attempt receipt before reading the test targets; a failed attempt cannot simply be rerun as a fresh test.
+
+The Docker inference service has passed its end-to-end functional smoke test and a local-versus-Docker numerical parity check. Stage 09 adds independent HTTP load and resilience checks, measuring client-observed P50/P95/P99 latency, throughput, sampled container memory, and fallback behavior using only frozen historical snapshots and synthetic unknown users. These measurements do **not** consult final-test labels and do not constitute public-production latency SLAs.
+
+**Reproduce the non-test checks:**
+
+```bash
+python -m pytest tests/ -v
+python -m scripts.final_evaluation preflight
+python -m scripts.verify_serving_robustness
+python -m scripts.benchmark_serving --requests-per-dataset 200 --concurrency 1,4,8 --cold-fraction 0.25
+python -m scripts.plot_final_evaluation
+```
+
+**Documentation:** [Frozen final-evaluation protocol](reports/final/PROTOCOL.md) · [Final evaluation and released results](reports/final/README.md) · [Serving evaluation](reports/serving/README.md).
+
+> The final-test release is deliberately withheld until the non-test operational checks and the tagged preflight have passed. Do not use held-out outcomes to reselect models or adjust parameters.
+
+
+---
+
 ## References
 
 The benchmark's methodological design is informed by recent work on two-stage recommendation, rigorous offline evaluation, and reproducibility.

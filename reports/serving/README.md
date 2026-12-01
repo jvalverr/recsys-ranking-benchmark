@@ -369,4 +369,62 @@ Final evaluation intentionally retains the original training cutoff even when sc
 
 
 
+
+
+
+## Verified Docker inference and Stage 09 operational evaluation
+
+### Container deployment: verified
+
+The Docker Compose deployment has successfully built and started the `recsys-api` container, using a **Python 3.12** runtime with pinned model-serving dependencies. The application binds to `127.0.0.1:8000`, loads the three frozen dataset bundles and returns HTTP 200 from `/health`:
+
+```json
+{"status":"ready","datasets_loaded":3,"snapshot_serving":true,"updating_live":false}
+```
+
+The container's **functional inference smoke test passed**, including container-internal readiness, model discovery, cold-start recommendations on all three datasets, persisted Logistic Regression scoring, retrieval contributions from historical users, invalid-request handling (HTTP 422), and process-local monitoring:
+
+```text
+DOCKER INFERENCE SMOKE TEST: PASSED
+```
+
+A separate **local-versus-Docker inference parity check** was also reported successful. This verifies the tested recommendation outputs across the two Python runtimes; it does not guarantee model-artifact compatibility after future dependency upgrades. The service remains frozen-snapshot inference rather than live or continuously updating recommendation serving.
+
+### Stage 09: HTTP latency, throughput, memory and robustness
+
+The Stage 06 P95 latency measured only the candidate reranking path. Stage 09 separately benchmarks the **complete localhost HTTP request**, including transport, request processing, feature generation, scoring, and JSON serialization. The Python HTTP client may establish new connections between requests; results are therefore local workload measurements, not internet-facing service-level objectives.
+
+The operational tests use only **training-cutoff SQLite user profiles** and synthetic nonexistent users. They do not read held-out validation or final-test target labels.
+
+```bash
+# Run from the repository root while Docker Compose is up.
+docker compose ps
+python -m scripts.verify_serving_robustness
+
+# Optional short pilot before the definitive measurement.
+python -m scripts.benchmark_serving --requests-per-dataset 30 --concurrency 1,4 --warmup 3
+
+# Measurement intended for reporting.
+python -m scripts.benchmark_serving --requests-per-dataset 200 --concurrency 1,4,8 --cold-fraction 0.25
+
+# Plot the actual aggregate results.
+python -m scripts.plot_final_evaluation
+```
+
+The benchmark reports P50/P95/P99 observed HTTP latency, successful requests per second, HTTP/model error rate, in-process timing, separate cold/historical-user P95 and fallback rates, and sampled Docker cgroup memory consumption (including cache). Memory peaks between samples may not be observed. Throughput depends on concurrency and on the specified cold-start workload mix.
+
+**Machine-readable, aggregate evidence:**
+
+- [`robustness.json`](robustness.json) — emitted only after the robustness checks succeed.
+- [`load_test.json`](load_test.json) — actual load-test measurements and workload settings.
+- [`load_test.md`](load_test.md) — aggregate results table.
+- `figures/<dataset>_http_p95.svg` — P95 plots, generated from measured data.
+
+The presence of the scripts does not by itself establish the numerical results. Report latency, throughput and memory values only after running and reviewing the measured outputs. They are distinct from the one-time final-test recommendation-quality evaluation documented in [`../final/PROTOCOL.md`](../final/PROTOCOL.md).
+
+### Remaining production limitations
+
+The service remains localhost-bound and uses immutable historical snapshots. There is no live event ingestion, automatic retraining, distributed serving, external metrics backend, validated Internet-facing TLS/rate-limiting controls, or sustained production availability claim. The Docker and local runtimes differ in Python minor version; verified parity applies to the tested artifacts and scenarios.
+
+
 [Back to the main project](../../README.md) | [Ranking benchmark](../benchmark/README.md) | [Retrieval optimization](../optimization/README.md)
