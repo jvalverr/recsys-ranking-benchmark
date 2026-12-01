@@ -1,0 +1,7 @@
+{
+  "started_utc": "2026-12-01T21:54:29.251487+00:00",
+  "selection_sha256": "77f0d72faef87c5d4b3040d4efc59ef3073d66054766d0e35542c126fe421856",
+  "final_test_authorized": true,
+  "one_attempt_only": true,
+  "status": "attempt_started_irreversible"
+}

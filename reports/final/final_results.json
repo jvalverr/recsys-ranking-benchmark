@@ -1,0 +1,198 @@
+{
+  "selection_lock_sha256": "77f0d72faef87c5d4b3040d4efc59ef3073d66054766d0e35542c126fe421856",
+  "release_utc": "2026-12-01T21:54:32.510510+00:00",
+  "policy": "frozen_original_train_cutoff_no_refit_no_validation_history",
+  "dataset_results": {
+    "movielens-1m": {
+      "method": "rrf",
+      "top_k": 10,
+      "users": 1000,
+      "metrics": {
+        "ndcg": {
+          "mean": 0.24341098707658518,
+          "ci_low": 0.2272746834142514,
+          "ci_high": 0.2599502119500469
+        },
+        "map": {
+          "mean": 0.1524226530612245,
+          "ci_low": 0.13916136243386243,
+          "ci_high": 0.16604922158446708
+        },
+        "recall": {
+          "mean": 0.05672458243443816,
+          "ci_low": 0.05095041042099587,
+          "ci_high": 0.0632393301357035
+        },
+        "observed_precision": {
+          "mean": 0.2273,
+          "ci_low": 0.2117975,
+          "ci_high": 0.2429025
+        }
+      },
+      "candidate_recall_micro": 0.2616333261633326,
+      "target_catalog_coverage": 0.998171649817165,
+      "user_coverage": 1.0,
+      "fallback_rate": 0.378,
+      "segments": {
+        "user_known=false": {
+          "users": 377,
+          "ndcg_at_10": 0.3043384928948575,
+          "candidate_recall_micro": 0.2301606749046102,
+          "fallback_rate": 1.0
+        },
+        "user_known=true": {
+          "users": 623,
+          "ndcg_at_10": 0.2065415333149662,
+          "candidate_recall_micro": 0.2946622093236839,
+          "fallback_rate": 0.0016051364365971107
+        },
+        "positive_history=false": {
+          "users": 378,
+          "ndcg_at_10": 0.30432676416153115,
+          "candidate_recall_micro": 0.23014818957080946,
+          "fallback_rate": 1.0
+        },
+        "positive_history=true": {
+          "users": 622,
+          "ndcg_at_10": 0.2063914312275345,
+          "candidate_recall_micro": 0.2947821607300559,
+          "fallback_rate": 0.0
+        }
+      },
+      "protocol": "frozen_original_train_cutoff_no_refit",
+      "dataset": "movielens-1m",
+      "validation_ndcg_at_10": 0.29824734460967217,
+      "validation_test_delta_ndcg": -0.05483635753308699,
+      "test_file_sha256": "f1640b53c4157278133ffc47012ab83f31033e56adfffccfef70ca5d539fb983"
+    },
+    "retailrocket": {
+      "method": "rrf",
+      "top_k": 10,
+      "users": 1000,
+      "metrics": {
+        "ndcg": {
+          "mean": 0.005970166840920369,
+          "ci_low": 0.0026371665146634102,
+          "ci_high": 0.010040300287053645
+        },
+        "map": {
+          "mean": 0.0040178571428571425,
+          "ci_low": 0.001366626984126984,
+          "ci_high": 0.007621676587301582
+        },
+        "recall": {
+          "mean": 0.011949999999999999,
+          "ci_low": 0.00595,
+          "ci_high": 0.018949999999999998
+        },
+        "observed_precision": {
+          "mean": 0.0015,
+          "ci_low": 0.0007000000000000001,
+          "ci_high": 0.002302499999999987
+        }
+      },
+      "candidate_recall_micro": 0.029432878679109833,
+      "target_catalog_coverage": 0.8894472361809045,
+      "user_coverage": 1.0,
+      "fallback_rate": 0.951,
+      "segments": {
+        "user_known=false": {
+          "users": 951,
+          "ndcg_at_10": 0.00527901013158499,
+          "candidate_recall_micro": 0.025098039215686273,
+          "fallback_rate": 1.0
+        },
+        "user_known=true": {
+          "users": 49,
+          "ndcg_at_10": 0.01938424909761313,
+          "candidate_recall_micro": 0.07627118644067797,
+          "fallback_rate": 0.0
+        },
+        "positive_history=false": {
+          "users": 951,
+          "ndcg_at_10": 0.00527901013158499,
+          "candidate_recall_micro": 0.025098039215686273,
+          "fallback_rate": 1.0
+        },
+        "positive_history=true": {
+          "users": 49,
+          "ndcg_at_10": 0.01938424909761313,
+          "candidate_recall_micro": 0.07627118644067797,
+          "fallback_rate": 0.0
+        }
+      },
+      "protocol": "frozen_original_train_cutoff_no_refit",
+      "dataset": "retailrocket",
+      "validation_ndcg_at_10": 0.00448197508909626,
+      "validation_test_delta_ndcg": 0.0014881917518241089,
+      "test_file_sha256": "b0e4ffd53b7c414f5255f720e9c8a167453f2c21e665e8954e59f82a559eba32"
+    },
+    "amazon-video-games": {
+      "method": "logistic",
+      "top_k": 10,
+      "users": 1000,
+      "metrics": {
+        "ndcg": {
+          "mean": 0.004840456835748908,
+          "ci_low": 0.0024528851581733756,
+          "ci_high": 0.007848546452442828
+        },
+        "map": {
+          "mean": 0.002538703703703703,
+          "ci_low": 0.0008020499338624338,
+          "ci_high": 0.005237149966931216
+        },
+        "recall": {
+          "mean": 0.006547924809516987,
+          "ci_low": 0.003313016896201253,
+          "ci_high": 0.010421435938363312
+        },
+        "observed_precision": {
+          "mean": 0.0028,
+          "ci_low": 0.0017000000000000001,
+          "ci_high": 0.004002499999999986
+        }
+      },
+      "candidate_recall_micro": 0.026359143327841845,
+      "target_catalog_coverage": 0.22048325096101043,
+      "user_coverage": 1.0,
+      "fallback_rate": 0.424,
+      "segments": {
+        "user_known=false": {
+          "users": 398,
+          "ndcg_at_10": 0.00334298440235634,
+          "candidate_recall_micro": 0.018661811561219845,
+          "fallback_rate": 1.0
+        },
+        "user_known=true": {
+          "users": 602,
+          "ndcg_at_10": 0.005830480138888846,
+          "candidate_recall_micro": 0.03806228373702422,
+          "fallback_rate": 0.04318936877076412
+        },
+        "positive_history=false": {
+          "users": 424,
+          "ndcg_at_10": 0.0031379900757967528,
+          "candidate_recall_micro": 0.01862527716186253,
+          "fallback_rate": 1.0
+        },
+        "positive_history=true": {
+          "users": 576,
+          "ndcg_at_10": 0.006093661534047023,
+          "candidate_recall_micro": 0.03893294881038212,
+          "fallback_rate": 0.0
+        }
+      },
+      "protocol": "frozen_original_train_cutoff_no_refit",
+      "dataset": "amazon-video-games",
+      "validation_ndcg_at_10": 0.013735357254935238,
+      "validation_test_delta_ndcg": -0.008894900419186329,
+      "test_file_sha256": "e77fc2214c8d2ebfb40d3f228b6746a46560d1dcb2acc8c8faa96aef246441e0"
+    }
+  },
+  "test_parquet_sha256": {
+    "movielens-1m": "f1640b53c4157278133ffc47012ab83f31033e56adfffccfef70ca5d539fb983",
+    "retailrocket": "b0e4ffd53b7c414f5255f720e9c8a167453f2c21e665e8954e59f82a559eba32",
+    "amazon-video-games": "e77fc2214c8d2ebfb40d3f228b6746a46560d1dcb2acc8c8faa96aef246441e0"
+  }
+}
