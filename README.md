@@ -13,13 +13,13 @@
 
 **Research:** +29.8% validation NDCG@10 on Amazon (Logistic vs RRF) · **Engineering:** 1,800/1,800 HTTP requests succeeded · **Quality:** 74 tests passed
 
-[**Stage 1: Machine Learning**](#stage-1-machine-learning) · [**Stage 2: API and Docker**](#stage-2-api-and-docker) · [**Run the project**](#run-the-project)
+[**Machine Learning**](#machine-learning) · [**API and Docker**](#api-and-docker) · [**Data science problem**](docs/PROBLEM_FRAMING.md)
 
 </div>
 
 > **Project objective.** Determine when supervised learning-to-rank improves on simpler retrieval strategies, then deliver the selected models through a reproducible inference service. Results include successful implementations **and** failure modes under chronological distribution shift.
 
-## Stage 1: Machine Learning
+## Machine Learning
 
 **What was built:** a complete experimental pipeline covering data ingestion, chronological preprocessing, candidate retrieval, supervised ranking, statistical comparison, and a single locked held-out evaluation.
 
@@ -49,11 +49,11 @@
 
 The final release evaluated **only the methods selected before accessing test labels**. These are offline observed-interaction metrics, not measured improvements in revenue, CTR or user satisfaction. Absolute scores are not directly comparable across datasets.
 
-**Evidence and methodology:** [Final results](reports/final/README.md) · [Scientific interpretation](reports/final/INTERPRETATION.md) · [Locked protocol](reports/final/protocol.md) · [Experiment details](docs/EXPERIMENTS.md) · [Baseline v1](reports/baselines/v1/README.md).
+**Evidence and methodology:** [Data science problem](docs/PROBLEM_FRAMING.md) · [Experimental design](docs/EXPERIMENTS.md) · [Baseline v1](reports/baselines/v1/README.md) · [Locked protocol](reports/final/protocol.md) · [Final results](reports/final/README.md) · [Scientific interpretation](reports/final/INTERPRETATION.md).
 
 ---
 
-## Stage 2: API and Docker
+## API and Docker
 
 **What was delivered:** a working FastAPI recommendation service with **three integrity-verified model bundles**, loading frozen retrieval indexes, user-history snapshots and fitted ranking models to produce **new Top-K rankings on each request**—not precomputed validation predictions.
 

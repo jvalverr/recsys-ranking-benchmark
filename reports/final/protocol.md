@@ -1,74 +1,85 @@
-# Stage 09 — Frozen final-evaluation protocol
+# Locked Model Selection and Held-Out Evaluation Protocol
 
-## Purpose and current state
+**Status:** original selection frozen and **single final-test release completed**. This file preserves the **historical evaluation contract**; it is not a new invitation to run or revise the final experiment.
 
-**Status: validation-only selection frozen; final test NOT YET RELEASED.**
+[Final results](README.md) · [Scientific interpretation](INTERPRETATION.md) · [Frozen baseline](../baselines/v1/README.md) · [Data science problem](../../docs/PROBLEM_FRAMING.md)
 
-- Complete automated suite on the development Mac: **74 passed, 10 dependency deprecation warnings, 0 failures**.
-- Preflight: `PREFLIGHT PASSED: inputs frozen, three bundles valid; NO test labels read`.
-- Selection: `movielens-1m → rrf`; `retailrocket → rrf`; `amazon-video-games → logistic`.
-- Frozen Git tag: **`final-selection-v1`**, commit **`c93e45992ec93a002ad7a53a22a999d0edc207b5`**.
-- The tag locks the evaluation implementation, protocol configuration, selection JSON, and validation decision report. Additional operational scripts and documentation can be committed separately **without moving the tag or changing locked inputs**.
+## Provenance and irreversible decision
 
-## Validation-only model selection
-
-| Dataset | Frozen method | Validation NDCG@10 | Selection rationale |
-|:--|:--|--:|:--|
-| MovieLens 1M | RRF | 0.298247 | No statistically supported supervised improvement against RRF |
-| RetailRocket | RRF | 0.004482 | Supervised differences inconclusive |
-| Amazon Video Games | Logistic Regression | 0.013735 | Positive paired improvement; Holm-adjusted p = 0.0054 |
-
-Method selection is determined solely from the immutable Stage 06 Baseline v1 validation summaries. A ranker is eligible only if its paired NDCG@10 gain versus RRF is positive, the lower bootstrap confidence bound is above zero, and the Holm-adjusted p-value is below the protocol's alpha of 0.05. Exploratory Stage 07 retrieval changes are not adopted in the frozen baseline candidate-generation policy.
-
-No model is refitted on validation interactions. All three datasets retain their existing Stage 03 training cutoffs, Stage 04 retrieval indexes, Stage 05 ranking artifacts, 19-feature contract and Stage 08 frozen historical snapshots. This is a deliberately conservative generalization experiment.
-
-## Sampling and measurement contract
-
-The primary ranking outcome is **NDCG@10**. Secondary outcomes include Recall@10, MAP@10, observed Precision@10, candidate recall, catalog-target coverage, user coverage, fallback rate and selected known-history/cold-start segments.
-
-After explicit release authorization, the evaluation deterministically selects up to 1,000 users per dataset **with at least one observed-positive test target** using a fixed seed (`42`). Evaluation includes sampled users who receive zero candidates; such users contribute zero ranking quality. A user-level bootstrap with 2,000 repetitions estimates 95% confidence intervals, conditional on fixed fitted models and the selected test users.
-
-Only the locked method is evaluated on the test set for each dataset. Validation and test evaluate distinct time windows and user cohorts; the reported **test minus validation** NDCG is descriptive, not a paired causal or statistical contrast. Observed positive interactions are incomplete relevance judgments; unobserved items are not assumed to be confirmed negatives. Results must not be used to reselect a new model and report a second final test.
-
-## Reproducibility and immutable release
-
-Run before release:
-
-```bash
-python -m pytest tests/ -v
-python -m scripts.final_evaluation preflight
-python -c 'from pathlib import Path; from scripts.final_evaluation import do_preflight; do_preflight(Path.cwd(), tagged=True); print("TAGGED PREFLIGHT PASSED")'
-```
-
-The **tagged preflight** additionally verifies that the current frozen selection file is byte-for-byte identical to the version in `final-selection-v1`. These checks do not read final-test target values.
-
-After operational benchmarks and the final release-readiness review, **exactly one** release may be authorized:
-
-```bash
-python -m scripts.final_evaluation release --authorize I_AUTHORIZE_ONE_TIME_FINAL_TEST
-```
-
-The code creates `reports/final/test_attempt.json` exclusively **before the first final-test label query**. Even if the execution fails, it must be treated as a consumed test attempt: do not delete the receipt and rerun or tune the system using exposed targets. The runtime computes metrics for all three datasets before publishing aggregate results. Per-user results are private, local Parquet artifacts under `data/processed/<dataset>/final_test/` and must not be committed.
-
-After a successful release, only the **published aggregates** are used for reporting:
-
-```bash
-python -m scripts.final_evaluation render
-python -m scripts.plot_final_evaluation
-```
-
-`render` rewrites `reports/final/README.md` from `final_results.json` and **does not** reopen test labels. This `PROTOCOL.md` is intentionally kept separate, so the pre-registered methodology survives that rewrite.
-
-## Outputs and disclosure
-
-| Path | Status / purpose |
+| Item | Recorded value |
 |:--|:--|
-| `reports/final/selection.lock.json` | Frozen, versioned validation-only decision and hashes |
-| `reports/final/validation_selection.md` | Frozen rationale from the validation summaries |
-| `reports/final/test_attempt.json` | Created only at authorization; irreversible receipt |
-| `reports/final/final_results.json` | Aggregate final metrics, available only after successful release |
-| `reports/final/README.md` | Before release: status. After release: generated aggregate final report |
-| `reports/final/figures/*_validation_vs_test.svg` | Generated only from published aggregates |
-| `data/processed/<dataset>/final_test/per_user_metrics.parquet` | Private per-user diagnostics, excluded from version control |
+| Selection source | Frozen Baseline v1 **validation-only** aggregate summaries |
+| Pre-release Git tag | **`final-selection-v1`** |
+| Selection commit | `c93e45992ec93a002ad7a53a22a999d0edc207b5` |
+| Final-test release | **2026-12-01 21:54:32 UTC** |
+| Authorized attempts | **One completed release** |
+| Selection record | [`selection.lock.json`](selection.lock.json) |
+| Read-once receipt | [`test_attempt.json`](test_attempt.json) |
+| Published aggregates | [`final_results.json`](final_results.json) |
 
-Container benchmarks are independent of final-test labels. See [the serving report](../serving/README.md) and its aggregate operational results when available.
+The tagged selection was reviewed and verified **before the first authorized access to final-test labels**. Subsequent data interpretation did not create an opportunity to change models and re-run an unbiased final comparison. Preserve the original Git tag and source hashes.
+
+## Validation-only selection rule
+
+Four ranking policies were eligible in the original validation benchmark: RRF, Logistic Regression, LightGBM Classifier and LambdaMART. The system promotes a supervised policy over RRF **only when all three conditions hold**:
+
+1. Positive mean paired improvement in NDCG@10.
+2. Positive lower bound of the paired-bootstrap confidence interval.
+3. Holm-adjusted sign-flip test p-value **below 0.05**.
+
+If none qualify, choose RRF. The original validation comparisons each use **1,000 observed-positive users** and matched candidate pools. Retrieval-depth/ALS experiments were exploratory and **not eligible** for promotion into this original locked policy.
+
+| Dataset | Frozen selection | Validation NDCG@10 | Decision basis |
+|:--|:--|--:|:--|
+| MovieLens 1M | **RRF** | 0.298247 | No supported positive supervised improvement |
+| RetailRocket | **RRF** | 0.004482 | Supervised comparisons inconclusive |
+| Amazon Video Games | **Logistic Regression** | 0.013735 | Supported positive paired improvement; adjusted p ≈ 0.0054 |
+
+## Fitted artifacts and permitted history
+
+The final test reused **exactly the original training-cutoff** retrieval indexes, supervised ranking artifacts, 19-feature contract and frozen historical user profiles. The final policy was **not** refitted with validation-period interactions. Item catalogs, recency statistics and profiles were **not** updated from validation history. The original candidate budget was checked against the locked serving bundle.
+
+This conservatism isolates one well-defined deployment policy, although it also means the evaluation measures temporal staleness rather than a dynamically refreshed recommender.
+
+The lock records configuration and SHA-256 digests of the protected inputs, including model bundle contents. The preflight validated these hashes and required the selection file to match its version under `final-selection-v1`. It checked the **existence** of test files without reading their labels.
+
+## Sampling contract and metrics
+
+**Selection of test users:** only after the exclusive release receipt existed, the script selected **up to 1,000 users per dataset** with at least one observed-positive test interaction, using a deterministic hash ordering seeded with **42**. Their distinct positive future items formed the observed-target sets. Users with no retrieved candidates still contributed **zero** to ranking-quality metrics.
+
+**Primary metric:** NDCG@10. **Secondary metrics:** Recall@10, MAP@10, observed-hit Precision@10, Candidate Recall, eligible positive targets in the frozen catalog, candidate-bearing user coverage, fallback rate, and eligible known-history/unknown-user segments.
+
+**Uncertainty:** a **2,000-repetition user bootstrap** computes 95% confidence intervals conditional on the sampled test users and fixed fitted models. The original validation benchmark used paired intervals, sign-flip tests and Holm correction for model selection; **test-vs-validation differences are descriptive**, with no paired cross-period significance asserted.
+
+The selected test population differs from all possible future users: a lack of interaction does not prove dislike, and the evaluation is not an unbiased estimate of online CTR, purchases or product value.
+
+## One-time authorization and publishing semantics
+
+The original release command required an explicit literal authorization and performed a **tagged preflight**. Before reading any test outcome, it wrote `reports/final/test_attempt.json` using exclusive creation. If a run had failed after that point, the attempt would still have counted; deleting the receipt and retrying would have invalidated the one-time-release policy.
+
+The release **completed** across all three datasets. It published aggregated results only after the three computations succeeded; individual test-user results remain local Parquet files under `data/processed/<dataset>/final_test/` and are excluded from Git.
+
+**Do not execute the `release` command again. Do not remove or reset the attempt receipt. Do not reselect models using the observed final-test metrics.**
+
+## Read-only reproducibility and reporting
+
+The released aggregate outputs may be inspected or plotted without querying the original test labels:
+
+```bash
+python -m scripts.plot_final_evaluation
+python -m pytest tests/ -q
+```
+
+`python -m scripts.final_evaluation render` is an **aggregate-only presentation regeneration** command, not a new evaluation. However, it overwrites `reports/final/README.md` with the generator's standard template and can remove curated explanatory material. The archived [scientific interpretation](INTERPRETATION.md) and this protocol are intentionally separate.
+
+| Published resource | Function |
+|:--|:--|
+| [`selection.lock.json`](selection.lock.json) | Selected method, settings, protected SHA-256 inputs |
+| [`validation_selection.md`](validation_selection.md) | Pre-release human-readable justification |
+| [`test_attempt.json`](test_attempt.json) | One-attempt receipt with release provenance |
+| [`final_results.json`](final_results.json) | Published aggregate outcomes and test-file fingerprints |
+| [`README.md`](README.md) | Human-readable results overview |
+| [`INTERPRETATION.md`](INTERPRETATION.md) | Scientific reading of outcomes and limitations |
+| [`../baselines/v1/`](../baselines/v1/README.md) | Prior immutable validation evidence |
+
+A subsequent model iteration is possible, but it must declare a **new independent protocol** and reserve a genuinely untouched evaluation window. The exposed test is no longer an unbiased model-selection resource.
