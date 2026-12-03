@@ -1,0 +1,22 @@
+{
+  "dataset": "movielens-1m",
+  "method": "logistic",
+  "score_type": "classifier_score",
+  "top_k": 5,
+  "candidate_count": 100,
+  "user_mode": "unknown",
+  "user_known": false,
+  "known_collaborative_seeds": 0,
+  "fallback_reason": "unknown_user",
+  "cutoff_utc": "2000-11-22T03:06:26+00:00",
+  "recommendations": [
+    {"rank": 1, "item_id": "2858", "score": 0.8154471577614677, "retrieval_rank": 1, "sources": ["popularity"]},
+    {"rank": 2, "item_id": "260", "score": 0.7805212790737318, "retrieval_rank": 2, "sources": ["popularity"]},
+    {"rank": 3, "item_id": "1196", "score": 0.7598103345577473, "retrieval_rank": 3, "sources": ["popularity"]},
+    {"rank": 4, "item_id": "2028", "score": 0.73367141607325, "retrieval_rank": 4, "sources": ["popularity"]},
+    {"rank": 5, "item_id": "1198", "score": 0.7257010070298228, "retrieval_rank": 5, "sources": ["popularity"]}
+  ],
+  "provenance": "recorded_replay",
+  "capture_utc": null,
+  "privacy_note": "User identifiers and raw histories intentionally omitted"
+}

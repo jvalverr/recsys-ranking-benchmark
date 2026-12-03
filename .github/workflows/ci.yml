@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-and-integration:
+    name: Python tests (synthetic fixtures)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-serving-lock.txt
+
+      - name: Install OpenMP runtime
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgomp1
+
+      - name: Install project and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt -r requirements-serving-lock.txt 'httpx>=0.27,<2'
+          python -m pip install -e . --no-deps
+          python -m pip check
+
+      - name: Check consolidated portfolio dependency
+        run: python -c "from PIL import Image; print('Pillow:', Image.__version__)"
+
+      - name: Full test suite (no private datasets)
+        run: python -m pytest tests/ -q
+
+      - name: Rebuild a public figure from released aggregates only
+        run: python -m scripts.plot_portfolio_results --output /tmp/stage10-results.svg
+
+      - name: Render a recorded demo without running the API
+        run: |
+          python -m scripts.portfolio_demo \
+            --from-json docs/examples/observed-movielens-logistic-coldstart.json \
+            --gif /tmp/serving-flow.gif --json /tmp/serving-response.json
+
+      - name: Check changed Python modules
+        run: python -m ruff check --select E4,E7,E9,F scripts/portfolio_demo.py scripts/plot_portfolio_results.py tests/test_portfolio_demo.py
+
+  docker-image:
+    name: Docker image build (no private serving bundles)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Confirm deployment inputs are versioned
+        run: |
+          test -f Dockerfile
+          test -f pyproject.toml
+          test -f requirements.txt
+          test -f requirements-serving-lock.txt
+          test -f configs/serving.toml
+
+      - name: Build container image
+        run: docker build --tag recsys-ranking-benchmark:ci .

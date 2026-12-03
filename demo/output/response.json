@@ -1,0 +1,62 @@
+{
+  "dataset": "amazon-video-games",
+  "method": "logistic",
+  "score_type": "classifier_score",
+  "top_k": 5,
+  "candidate_count": 183,
+  "user_mode": "known",
+  "user_known": true,
+  "known_collaborative_seeds": 328,
+  "fallback_reason": null,
+  "cutoff_utc": "2018-08-21T20:12:10.484000+00:00",
+  "recommendations": [
+    {
+      "rank": 1,
+      "item_id": "B00002STXS",
+      "score": 0.9999253527534325,
+      "retrieval_rank": 176,
+      "sources": [
+        "knn"
+      ]
+    },
+    {
+      "rank": 2,
+      "item_id": "B00008RUYZ",
+      "score": 0.9999228551787853,
+      "retrieval_rank": 179,
+      "sources": [
+        "knn"
+      ]
+    },
+    {
+      "rank": 3,
+      "item_id": "B001D8PFIK",
+      "score": 0.999913568531539,
+      "retrieval_rank": 159,
+      "sources": [
+        "knn"
+      ]
+    },
+    {
+      "rank": 4,
+      "item_id": "B00Z9TJHEC",
+      "score": 0.9999134150630692,
+      "retrieval_rank": 183,
+      "sources": [
+        "knn"
+      ]
+    },
+    {
+      "rank": 5,
+      "item_id": "B005OGL766",
+      "score": 0.9999110398312362,
+      "retrieval_rank": 158,
+      "sources": [
+        "knn"
+      ]
+    }
+  ],
+  "provenance": "live_http",
+  "capture_utc": "2026-12-03T17:42:11.989124+00:00",
+  "privacy_note": "User identifiers and raw histories intentionally omitted"
+}

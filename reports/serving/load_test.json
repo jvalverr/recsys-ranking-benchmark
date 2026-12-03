@@ -1,0 +1,417 @@
+{
+  "executed_utc": "2026-12-01T21:51:06.932816+00:00",
+  "local_api": "http://127.0.0.1:8000",
+  "requests_per_dataset_per_concurrency": 200,
+  "cold_fraction": 0.25,
+  "top_k": 10,
+  "seed": 42,
+  "model_policy": "selected",
+  "results": [
+    {
+      "dataset": "movielens-1m",
+      "method": "rrf",
+      "measurements": {
+        "requests": 200,
+        "successful": 200,
+        "errors": 0,
+        "error_rate": 0.0,
+        "concurrency": 1,
+        "elapsed_seconds": 0.5765327920089476,
+        "throughput_rps": 346.90134329236224,
+        "client_http_latency_ms": {
+          "p50": 2.533353981561959,
+          "p95": 3.5569628205848836,
+          "p99": 7.90195044304709
+        },
+        "service_in_process_ms": {
+          "p50": 1.31055,
+          "p95": 1.9195149999999992
+        },
+        "fallback_rate": 0.25,
+        "by_profile": {
+          "cold": {
+            "requests": 50,
+            "successful": 50,
+            "http_p95_ms": 2.3359501472441457,
+            "fallback_rate": 1.0
+          },
+          "historical": {
+            "requests": 150,
+            "successful": 150,
+            "http_p95_ms": 3.741495520807801,
+            "fallback_rate": 0.0
+          }
+        },
+        "memory": {
+          "scope": "docker_cgroup_memory_including_cache",
+          "memory_available": true,
+          "baseline_mb": 206.241792,
+          "peak_sampled_mb": 206.536704,
+          "samples": 3
+        },
+        "scope": "localhost round-trip incl HTTP, JSON, client overhead; urllib may reconnect"
+      }
+    },
+    {
+      "dataset": "movielens-1m",
+      "method": "rrf",
+      "measurements": {
+        "requests": 200,
+        "successful": 200,
+        "errors": 0,
+        "error_rate": 0.0,
+        "concurrency": 4,
+        "elapsed_seconds": 0.5395638750051148,
+        "throughput_rps": 370.66973766192945,
+        "client_http_latency_ms": {
+          "p50": 11.760395515011624,
+          "p95": 17.107077123364427,
+          "p99": 19.23876416520214
+        },
+        "service_in_process_ms": {
+          "p50": 9.293050000000001,
+          "p95": 14.464120000000001
+        },
+        "fallback_rate": 0.25,
+        "by_profile": {
+          "cold": {
+            "requests": 50,
+            "successful": 50,
+            "http_p95_ms": 5.561962351202965,
+            "fallback_rate": 1.0
+          },
+          "historical": {
+            "requests": 150,
+            "successful": 150,
+            "http_p95_ms": 17.52749982115347,
+            "fallback_rate": 0.0
+          }
+        },
+        "memory": {
+          "scope": "docker_cgroup_memory_including_cache",
+          "memory_available": true,
+          "baseline_mb": 206.311424,
+          "peak_sampled_mb": 210.010112,
+          "samples": 3
+        },
+        "scope": "localhost round-trip incl HTTP, JSON, client overhead; urllib may reconnect"
+      }
+    },
+    {
+      "dataset": "movielens-1m",
+      "method": "rrf",
+      "measurements": {
+        "requests": 200,
+        "successful": 200,
+        "errors": 0,
+        "error_rate": 0.0,
+        "concurrency": 8,
+        "elapsed_seconds": 2.5208391250343993,
+        "throughput_rps": 79.33866069191178,
+        "client_http_latency_ms": {
+          "p50": 111.93245800677687,
+          "p95": 199.65942319831797,
+          "p99": 224.95412885444233
+        },
+        "service_in_process_ms": {
+          "p50": 109.66714999999999,
+          "p95": 197.24594499999986
+        },
+        "fallback_rate": 0.25,
+        "by_profile": {
+          "cold": {
+            "requests": 50,
+            "successful": 50,
+            "http_p95_ms": 5.529647957882843,
+            "fallback_rate": 1.0
+          },
+          "historical": {
+            "requests": 150,
+            "successful": 150,
+            "http_p95_ms": 211.2459602038143,
+            "fallback_rate": 0.0
+          }
+        },
+        "memory": {
+          "scope": "docker_cgroup_memory_including_cache",
+          "memory_available": true,
+          "baseline_mb": 209.952768,
+          "peak_sampled_mb": 215.175168,
+          "samples": 5
+        },
+        "scope": "localhost round-trip incl HTTP, JSON, client overhead; urllib may reconnect"
+      }
+    },
+    {
+      "dataset": "retailrocket",
+      "method": "rrf",
+      "measurements": {
+        "requests": 200,
+        "successful": 200,
+        "errors": 0,
+        "error_rate": 0.0,
+        "concurrency": 1,
+        "elapsed_seconds": 0.620682000007946,
+        "throughput_rps": 322.2261963411853,
+        "client_http_latency_ms": {
+          "p50": 2.822228998411447,
+          "p95": 4.62105770711787,
+          "p99": 5.8176201483001915
+        },
+        "service_in_process_ms": {
+          "p50": 1.4458,
+          "p95": 2.8837499999999996
+        },
+        "fallback_rate": 0.25,
+        "by_profile": {
+          "cold": {
+            "requests": 50,
+            "successful": 50,
+            "http_p95_ms": 2.155435021268204,
+            "fallback_rate": 1.0
+          },
+          "historical": {
+            "requests": 150,
+            "successful": 150,
+            "http_p95_ms": 5.0227895786520085,
+            "fallback_rate": 0.0
+          }
+        },
+        "memory": {
+          "scope": "docker_cgroup_memory_including_cache",
+          "memory_available": true,
+          "baseline_mb": 215.69536,
+          "peak_sampled_mb": 216.764416,
+          "samples": 3
+        },
+        "scope": "localhost round-trip incl HTTP, JSON, client overhead; urllib may reconnect"
+      }
+    },
+    {
+      "dataset": "retailrocket",
+      "method": "rrf",
+      "measurements": {
+        "requests": 200,
+        "successful": 200,
+        "errors": 0,
+        "error_rate": 0.0,
+        "concurrency": 4,
+        "elapsed_seconds": 0.48951316700549796,
+        "throughput_rps": 408.56919380424694,
+        "client_http_latency_ms": {
+          "p50": 9.535062534268945,
+          "p95": 18.454820211627517,
+          "p99": 28.743727632681814
+        },
+        "service_in_process_ms": {
+          "p50": 7.2082,
+          "p95": 16.153599999999997
+        },
+        "fallback_rate": 0.25,
+        "by_profile": {
+          "cold": {
+            "requests": 50,
+            "successful": 50,
+            "http_p95_ms": 5.222578943357802,
+            "fallback_rate": 1.0
+          },
+          "historical": {
+            "requests": 150,
+            "successful": 150,
+            "http_p95_ms": 18.984433176228777,
+            "fallback_rate": 0.0
+          }
+        },
+        "memory": {
+          "scope": "docker_cgroup_memory_including_cache",
+          "memory_available": true,
+          "baseline_mb": 216.18688,
+          "peak_sampled_mb": 221.097984,
+          "samples": 2
+        },
+        "scope": "localhost round-trip incl HTTP, JSON, client overhead; urllib may reconnect"
+      }
+    },
+    {
+      "dataset": "retailrocket",
+      "method": "rrf",
+      "measurements": {
+        "requests": 200,
+        "successful": 200,
+        "errors": 0,
+        "error_rate": 0.0,
+        "concurrency": 8,
+        "elapsed_seconds": 1.9924887089873664,
+        "throughput_rps": 100.37698035520869,
+        "client_http_latency_ms": {
+          "p50": 72.30683352099732,
+          "p95": 194.97428268368822,
+          "p99": 340.3077766339992
+        },
+        "service_in_process_ms": {
+          "p50": 68.2413,
+          "p95": 192.739295
+        },
+        "fallback_rate": 0.25,
+        "by_profile": {
+          "cold": {
+            "requests": 50,
+            "successful": 50,
+            "http_p95_ms": 8.817556407302618,
+            "fallback_rate": 1.0
+          },
+          "historical": {
+            "requests": 150,
+            "successful": 150,
+            "http_p95_ms": 214.3078293389408,
+            "fallback_rate": 0.0
+          }
+        },
+        "memory": {
+          "scope": "docker_cgroup_memory_including_cache",
+          "memory_available": true,
+          "baseline_mb": 220.700672,
+          "peak_sampled_mb": 226.69312,
+          "samples": 5
+        },
+        "scope": "localhost round-trip incl HTTP, JSON, client overhead; urllib may reconnect"
+      }
+    },
+    {
+      "dataset": "amazon-video-games",
+      "method": "logistic",
+      "measurements": {
+        "requests": 200,
+        "successful": 200,
+        "errors": 0,
+        "error_rate": 0.0,
+        "concurrency": 1,
+        "elapsed_seconds": 1.3030452909879386,
+        "throughput_rps": 153.48660663081378,
+        "client_http_latency_ms": {
+          "p50": 6.521853996673599,
+          "p95": 8.051052756491115,
+          "p99": 11.006481994409112
+        },
+        "service_in_process_ms": {
+          "p50": 4.9139,
+          "p95": 6.27573
+        },
+        "fallback_rate": 0.25,
+        "by_profile": {
+          "cold": {
+            "requests": 50,
+            "successful": 50,
+            "http_p95_ms": 5.2983020461397246,
+            "fallback_rate": 1.0
+          },
+          "historical": {
+            "requests": 150,
+            "successful": 150,
+            "http_p95_ms": 8.225847262656316,
+            "fallback_rate": 0.0
+          }
+        },
+        "memory": {
+          "scope": "docker_cgroup_memory_including_cache",
+          "memory_available": true,
+          "baseline_mb": 226.566144,
+          "peak_sampled_mb": 227.086336,
+          "samples": 4
+        },
+        "scope": "localhost round-trip incl HTTP, JSON, client overhead; urllib may reconnect"
+      }
+    },
+    {
+      "dataset": "amazon-video-games",
+      "method": "logistic",
+      "measurements": {
+        "requests": 200,
+        "successful": 200,
+        "errors": 0,
+        "error_rate": 0.0,
+        "concurrency": 4,
+        "elapsed_seconds": 0.940836958005093,
+        "throughput_rps": 212.5766832375194,
+        "client_http_latency_ms": {
+          "p50": 19.02258352492936,
+          "p95": 26.240995191619724,
+          "p99": 29.22293030016587
+        },
+        "service_in_process_ms": {
+          "p50": 14.26465,
+          "p95": 21.84901
+        },
+        "fallback_rate": 0.25,
+        "by_profile": {
+          "cold": {
+            "requests": 50,
+            "successful": 50,
+            "http_p95_ms": 18.45955174358096,
+            "fallback_rate": 1.0
+          },
+          "historical": {
+            "requests": 150,
+            "successful": 150,
+            "http_p95_ms": 26.969381386879828,
+            "fallback_rate": 0.0
+          }
+        },
+        "memory": {
+          "scope": "docker_cgroup_memory_including_cache",
+          "memory_available": true,
+          "baseline_mb": 226.34496,
+          "peak_sampled_mb": 226.766848,
+          "samples": 3
+        },
+        "scope": "localhost round-trip incl HTTP, JSON, client overhead; urllib may reconnect"
+      }
+    },
+    {
+      "dataset": "amazon-video-games",
+      "method": "logistic",
+      "measurements": {
+        "requests": 200,
+        "successful": 200,
+        "errors": 0,
+        "error_rate": 0.0,
+        "concurrency": 8,
+        "elapsed_seconds": 1.53640408400679,
+        "throughput_rps": 130.1740877168328,
+        "client_http_latency_ms": {
+          "p50": 65.41445848415606,
+          "p95": 88.69303058600053,
+          "p99": 98.22427378850983
+        },
+        "service_in_process_ms": {
+          "p50": 61.86445,
+          "p95": 84.89878
+        },
+        "fallback_rate": 0.25,
+        "by_profile": {
+          "cold": {
+            "requests": 50,
+            "successful": 50,
+            "http_p95_ms": 45.235610599047504,
+            "fallback_rate": 1.0
+          },
+          "historical": {
+            "requests": 150,
+            "successful": 150,
+            "http_p95_ms": 89.98655786563177,
+            "fallback_rate": 0.0
+          }
+        },
+        "memory": {
+          "scope": "docker_cgroup_memory_including_cache",
+          "memory_available": true,
+          "baseline_mb": 227.053568,
+          "peak_sampled_mb": 227.946496,
+          "samples": 4
+        },
+        "scope": "localhost round-trip incl HTTP, JSON, client overhead; urllib may reconnect"
+      }
+    }
+  ],
+  "held_out_labels_accessed": false
+}

@@ -1,0 +1,19 @@
+{
+  "executed_utc": "2026-12-01T21:50:42.333690+00:00",
+  "outcomes": {
+    "startup_and_health": "PASS",
+    "movielens-1m_cold_known_repeatability": "PASS",
+    "retailrocket_cold_known_repeatability": "PASS",
+    "amazon-video-games_cold_known_repeatability": "PASS",
+    "reject_zero_k": "PASS",
+    "reject_oversized_k": "PASS",
+    "reject_unknown_dataset": "PASS",
+    "reject_unknown_method": "PASS",
+    "reject_blank_user": "PASS",
+    "reject_extra_field": "PASS",
+    "health_after_invalid_requests": "PASS"
+  },
+  "success": true,
+  "held_out_labels_accessed": false,
+  "note": "Local HTTP functional resilience, not an availability or security penetration test"
+}
