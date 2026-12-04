@@ -90,3 +90,60 @@ This documentation commit is separate from the historical `final-selection-v1` t
 ## Recommended reading order
 
 **[Problem framing](docs/PROBLEM_FRAMING.md)** → **[Experimental design](docs/EXPERIMENTS.md)** → **[Frozen validation baseline](reports/baselines/v1/README.md)** → **[Locked protocol](reports/final/protocol.md)** → **[Final results](reports/final/README.md)** → **[Scientific interpretation](reports/final/INTERPRETATION.md)**.
+
+
+
+
+# Engineering Documentation — Integration Guide
+
+These documents **supplement** the already organized Machine Learning documentation and do not change the frozen evaluation results, selected models, source code, or Git tags.
+
+| Target in repository | Action |
+|:--|:--|
+| `reports/serving/README.md` | Replace obsolete serving report (formerly described Docker as unverified) |
+| `docs/DEPLOYMENT.md` | Create an operational Docker/API runbook |
+| `docs/CI_AND_TESTING.md` | Create a CI and test-evidence reference |
+| `docs/PORTFOLIO_DEMO.md` | Replace obsolete demo guide (removed separate `requirements-portfolio.txt`) |
+| `docs/REPRODUCIBILITY.md` | Replace obsolete setup guide (removed old versioned-phase terminology) |
+| `README.md` | Keep existing file; optionally update only the engineering links using `ROOT_README_LINKS.md` |
+
+No titles in these five target documents contain “Stage” or “Step.” Script names such as `plot_final_evaluation` remain unchanged; the documentation does **not** rename program interfaces.
+
+## Install the package
+
+After downloading the ZIP into `~/Downloads/`, from the repository root:
+
+```bash
+unzip -o ~/Downloads/Engineering_Documentation_Refresh.zip \
+  reports/serving/README.md \
+  docs/DEPLOYMENT.md \
+  docs/CI_AND_TESTING.md \
+  docs/PORTFOLIO_DEMO.md \
+  docs/REPRODUCIBILITY.md
+```
+
+Do **not** overwrite `reports/serving/load_test.md`, `load_test.json`, `robustness.json`, or any fitted model bundle. These are the source measurement artifacts.
+
+Then review and commit:
+
+```bash
+git diff -- reports/serving/README.md docs/PORTFOLIO_DEMO.md docs/REPRODUCIBILITY.md
+git status --short
+
+git add reports/serving/README.md docs/DEPLOYMENT.md \
+  docs/CI_AND_TESTING.md docs/PORTFOLIO_DEMO.md docs/REPRODUCIBILITY.md
+
+git diff --cached --check
+git commit -m "Consolidate API, Docker and CI engineering documentation"
+git push origin main
+```
+
+If you also update the root technical links, stage `README.md` in the same commit. A documentation-only change does **not** require re-running the single-release held-out evaluation.
+
+## Verify the links and CI
+
+On the GitHub repository, confirm that navigation works from the root README to the five engineering documents. The previous `docs/PROBLEM_FRAMING.md`, `docs/EXPERIMENTS.md`, final results, frozen protocol and scientific interpretation remain unchanged.
+
+The documentation uses `requirements.txt` as the consolidated local dependency file; `requirements-serving-lock.txt` is still used for model-serving version pins. GitHub Actions applies an explicit **PyArrow 25.0.1** compatibility constraint for its Python 3.12 environment.
+
+Check the GitHub Actions run after push; it should exercise the same existing workflow, not a new workflow added by these files. See [CI and testing](docs/CI_AND_TESTING.md).

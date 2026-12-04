@@ -1,15 +1,33 @@
-# Model-serving demo: request → retrieval → ranking → response
+# Recommendation API Demonstration
 
-The goal is to show a working **two-stage model-serving pipeline**, not merely an HTTP documentation page. This demo uses the real FastAPI endpoint and renders an animated four-step walkthrough from the actual returned `POST /recommend` JSON.
+The portfolio includes a short, reproducible **request → retrieval → ranking → response** animation. The purpose is to demonstrate a real model-serving contract in a form that can be viewed quickly, without distributing private user histories or exposing a full Swagger screenshot on the project front page.
 
-## Prerequisites
+[Project overview](../README.md) · [Deployment guide](DEPLOYMENT.md) · [Serving architecture](../reports/serving/README.md) · [CI verification](CI_AND_TESTING.md)
 
-1. Build the three Stage 08 bundles locally; `artifacts/serving/<dataset>/snapshot.sqlite` must be present. [Setup instructions](REPRODUCIBILITY.md).
-2. Run `docker compose up --build -d` and confirm that `/health` reports three loaded datasets.
-3. Run `python -m scripts.verify_docker` and `python -m scripts.verify_docker_parity` before recording.
-4. Install the optional visual requirement: `python -m pip install -r requirements-portfolio.txt`.
+![Four-scene recommendation demonstration](assets/serving-flow.gif)
 
-## Capture a real known-user recommendation
+## What the animation represents
+
+| Scene | What is shown | Evidence source |
+|:--|:--|:--|
+| **Request** | Dataset, requested ranking method, Top-K and known/unknown historical profile state | HTTP request to `POST /recommend` |
+| **Retrieval** | Popularity + Item–Item kNN pipeline, RRF candidate count and collaborative-history diagnostics | Aggregate fields in the API response |
+| **Ranking** | Selected method and scores for returned items | Persisted model's response |
+| **Response** | Ordered item IDs, scores and retrieval-source attribution | Returned Top-K ranking |
+
+The GIF is a **four-scene visualization**, not a screen recording of individual internal operations. It summarizes API-observed metadata; it does **not** expose all retrieved candidates or claim to capture feature construction frame by frame.
+
+## Record a fresh HTTP-backed demonstration
+
+The live mode requires the Docker service to be running with three locally generated, read-only model bundles:
+
+```bash
+docker compose up -d
+python -m scripts.verify_docker
+python -m scripts.verify_docker_parity
+```
+
+For a real user with historical interactions, generate a new sanitized animation:
 
 ```bash
 python -m scripts.portfolio_demo \
@@ -19,13 +37,14 @@ python -m scripts.portfolio_demo \
   --top-k 5
 ```
 
-The script privately selects candidate users from `artifacts/serving/amazon-video-games/snapshot.sqlite`. It queries the running API and requires a known profile with at least one collaborative seed. It renders `docs/assets/serving-flow.gif` from the **actual HTTP output**. The sanitized JSON at `demo/output/response.json` is not intended for Git; no user ID or raw interaction history is written.
+The script chooses a candidate user **privately** from `artifacts/serving/amazon-video-games/snapshot.sqlite`, sends a real HTTP request and requires the returned profile to be known with at least one collaborative seed. It does not require that every displayed recommendation originate from the collaborative index. It then generates:
 
-The resulting animation shows the selected model and returned scores. `candidate_count` is a property of the full candidate pool; the visualized rows are only the returned Top-K. The animation does not pretend to display internal candidates or a video trace of an internal process.
+- `docs/assets/serving-flow.gif` — a **LIVE HTTP CAPTURE** visualization, suitable for versioning after review.
+- `demo/output/response.json` — a local sanitized evidence summary (no user ID or raw interaction history); **keep this directory gitignored**.
 
-When complete, review the GIF and commit the animation to Git. Its footer reads **LIVE HTTP CAPTURE** for a newly recorded call.
+The GIF uses model-specific scores and returned item IDs. A high classification score is **not** a calibrated probability unless its calibration has been separately evaluated.
 
-## Repeatable cold-start demonstration
+## Demonstrate cold-start behavior
 
 ```bash
 python -m scripts.portfolio_demo \
@@ -35,36 +54,47 @@ python -m scripts.portfolio_demo \
   --top-k 5
 ```
 
-A synthetic user is absent from the training-time snapshot; the API correctly falls back to popularity. This is valid functional evidence of cold-start behavior, **not** evidence of personalized retrieval.
+The program creates an intentionally unknown synthetic identifier. The expected behavior is `user_known = false` and `fallback_reason = unknown_user`, with popularity-based recommendations. This validates the fallback path, **not personalized filtering**.
 
-## Offline replay for CI and documentation previews
+## Replay the published response without Docker
+
+For GitHub Actions and documentation preview, replay an existing **sanitized recorded response**:
 
 ```bash
 python -m scripts.portfolio_demo \
   --from-json docs/examples/observed-movielens-logistic-coldstart.json \
-  --gif docs/assets/serving-flow.gif
+  --gif docs/assets/serving-flow.gif \
+  --json demo/output/response.json
 ```
 
-The checked-in sample was reconstructed from a previously observed MovieLens Logistic Regression request. It intentionally omits user identifiers. Replay mode is deterministic as a storyboard but clearly labels itself as **RECORDED RESPONSE REPLAY**, not a fresh Docker execution.
+The output is labeled **RECORDED RESPONSE REPLAY**. Replay mode is not equivalent to a fresh API request. It is intentionally the mode used by GitHub-hosted CI because model bundles and user histories are not distributed with the repository.
 
-## HTTP contract
+Rebuild the main scientific overview independently from the released aggregate results:
 
 ```bash
-curl -sS -X POST http://127.0.0.1:8000/recommend \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "dataset": "amazon-video-games",
-    "user_id": "__portfolio_coldstart__",
-    "model": "logistic",
-    "top_k": 5
-  }'
+python -m scripts.plot_portfolio_results \
+  --data reports/final/final_results.json \
+  --output docs/assets/results-overview.svg
 ```
 
-The real response includes `recommendations`, `candidate_count`, `user_known`, `fallback_reason`, `known_collaborative_seeds`, `cutoff_utc` and separate stage timings (`retrieval`, `features`, `scoring`, `in_process_total`). Scores are model-specific: RRF reciprocal-rank scores and classifier scores should not be compared numerically as if they were calibrated on the same scale.
+This command reads **already published final aggregates**, not raw held-out targets; no evaluation release is repeated.
 
-## Publication constraints
+## Publishing trustworthy portfolio evidence
 
-- Publish the GIF and **aggregate result plot**, not the SQLite snapshots, fitted estimators or raw events.
-- Do not publish historical user identifiers, personal information, tokens or detailed profiles.
-- The Docker image builds in CI **without** the private bundles; full inference verification requires local model artifacts.
-- For scientific results, use `reports/final/final_results.json`. Do not run the read-once held-out evaluation again to create a demo.
+- Show whether the animation is a **live capture** or a **recorded replay**; do not change the label manually.
+- Inspect the generated figure and GIF before committing, including score displays and provenance text.
+- Publish the shareable GIF and scientific aggregate plot, **not** the raw `snapshot.sqlite`, user IDs, private interaction records, access tokens or fitted-model bundles.
+- Keep `demo/output/` excluded from Git even though the exporter strips user identifiers; its purpose is local verification rather than long-term public storage.
+- Avoid claiming that a replay demonstrates real-time monitoring or that a retrieved score translates into causal CTR/revenue improvement.
+- Preserve the test-release receipt and frozen experimental selection. A demo uses trained bundles, **not a new evaluation over reserved test labels**.
+
+## Quick verification
+
+```bash
+python -m pytest tests/test_portfolio_demo.py -v
+python -m scripts.plot_portfolio_results
+```
+
+These tests validate rendering/aggregates without the source datasets. Real model-serving smoke and parity checks remain separate; see [continuous integration and testing](CI_AND_TESTING.md).
+
+[Back to the project overview](../README.md)

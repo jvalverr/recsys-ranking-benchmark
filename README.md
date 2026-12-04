@@ -125,7 +125,7 @@ This regenerates `docs/assets/serving-flow.gif` from a real HTTP response withou
 
 **Scope and limitations.** Serving uses **frozen historical snapshots**, not live profiles, continuous retraining or dynamic catalog updates. The Docker image runs Python 3.12 and was empirically checked against models built in the Python 3.13.2 development environment; cross-version persistence is not guaranteed in general. CI builds the image without private datasets, while full model-serving verification uses locally generated bundles.
 
-**Technical documentation:** [Reproducibility](docs/REPRODUCIBILITY.md) · [API and Docker](reports/serving/README.md) · [Demo guide](docs/PORTFOLIO_DEMO.md) · [CI workflow](.github/workflows/ci.yml).
+**Technical documentation:** [Architecture and serving evidence](reports/serving/README.md) · [Docker deployment](docs/DEPLOYMENT.md) · [CI and testing](docs/CI_AND_TESTING.md) · [Demo guide](docs/PORTFOLIO_DEMO.md) · [Reproducibility](docs/REPRODUCIBILITY.md) · [GitHub Actions workflow](.github/workflows/ci.yml).
 
 ---
 

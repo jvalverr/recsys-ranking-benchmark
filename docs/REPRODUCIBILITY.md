@@ -1,46 +1,65 @@
-# Reproducibility and environment setup
+# Reproducibility: From Public Data to Model Serving
 
-This guide collects full commands that were previously repeated throughout the root README. Scripts reference the repository root unless stated otherwise. **The real input datasets and trained bundles are not distributed in Git.** A clone can run synthetic unit tests, rebuild published plots and build the Docker image, but cannot start inference with three real model bundles until data preparation and model fitting are completed.
+This guide explains how to reconstruct the experimental pipeline and the local inference service. It separates computations that require **public original datasets** from checks that run on a **clean clone with synthetic fixtures**, and explicitly preserves the **one-time final-test boundary**.
 
-## Environments
+[Project overview](../README.md) · [Problem framing](PROBLEM_FRAMING.md) · [Experimental design](EXPERIMENTS.md) · [Deployment](DEPLOYMENT.md) · [CI](CI_AND_TESTING.md)
 
-- **GitHub Actions (fixture-based tests):** Python 3.12 on Ubuntu; installs `requirements.txt`, `requirements-serving-lock.txt` and `requirements-portfolio.txt`.
-- **Verified local execution:** Python 3.13.2 on macOS, with the frozen training-model libraries (`numpy 1.26.4`, `scipy 1.14.1`, `scikit-learn 1.5.2`, `lightgbm 4.6.0`).
-- **Docker serving:** `python:3.12-slim`; pinned runtime plus DuckDB required indirectly by the existing feature module.
+## Reproducibility levels
+
+| Task | Original datasets needed? | Fitted serving bundles needed? | Can run in public CI? |
+|:--|:--:|:--:|:--:|
+| Synthetic-fixture test suite | No | No | Yes |
+| Rebuild the published scientific SVG | No; uses released aggregate JSON | No | Yes |
+| Replay the sanitized demonstration | No | No | Yes |
+| Docker **image build** | No | No | Yes |
+| Rebuild preprocessing, retrieval and trained rankers | **Yes** | Produced during workflow | No |
+| Start Docker API with all three real models | No, if bundles are already built | **Yes** | No |
+| Verify inference parity and record a fresh demo | No, if bundles are already built | **Yes** | No |
+| Repeat the original held-out test release | **Not permitted under the frozen protocol** | N/A | No |
+
+A fresh clone does not include original files under `data/`, historical snapshots, or serialized estimators. They are intentionally excluded from public version control.
+
+## Environment setup
+
+**Reference environments:** the original fitted-model development ran on macOS / Python **3.13.2** with NumPy **1.26.4**, SciPy **1.14.1**, scikit-learn **1.5.2** and LightGBM **4.6.0**. The containerized service uses **Python 3.12** and pinned serving dependencies. GitHub Actions uses Python 3.12 and a compatible PyArrow pin.
+
+For a normal local working environment:
 
 ```bash
-python3.12 -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-python -m pip install -r requirements-serving-lock.txt
-python -m pip install -r requirements-portfolio.txt
 python -m pip install -e . --no-deps
-python -m pip check
 python -m pytest tests/ -q
 ```
 
-For an existing macOS environment with Python 3.13.2, preserve the tested scientific dependencies and use its existing virtual environment. On macOS, LightGBM may require `brew install libomp`. On Windows, use `.venv\Scripts\activate`.
+On macOS, LightGBM may require `brew install libomp`. For the **exact GitHub Actions dependency set**, including the PyArrow 25.0.1 compatibility constraint, see [CI and testing](CI_AND_TESTING.md). The visual dependency Pillow is in the **consolidated `requirements.txt`**; there is no separate portfolio requirements file.
 
-**Do not blindly upgrade the NumPy/scikit-learn/LightGBM versions used to persist the fitted models.** NumPy 1.26.4 has no official Linux wheel for Python 3.13, which is why the Docker runtime uses Python 3.12. The local-versus-Docker numerical parity test is a specific empirical compatibility check.
+If reproducing historical trained-model predictions, preserve the documented package versions and saved bundle fingerprints. Matching code alone is insufficient to guarantee identical fitted models.
 
-## Prepare the three datasets
+## Obtain and prepare source data
 
-Download the public datasets from [MovieLens](https://grouplens.org/datasets/movielens/1m/), [RetailRocket](https://www.kaggle.com/datasets/retailrocket/ecommerce-dataset) and [Amazon Reviews 2023 — Video Games](https://amazon-reviews-2023.github.io/main.html). Organize source files under the dataset-specific paths in `data/raw/` according to the adapters, then run:
+Download the original public datasets from their publishers:
+
+- [MovieLens 1M](https://grouplens.org/datasets/movielens/1m/) — explicit 1–5 ratings; ≥4 positive.
+- [RetailRocket](https://www.kaggle.com/datasets/retailrocket/ecommerce-dataset) — views, carts and transactions; event-positive default task.
+- [Amazon Reviews 2023 — Video Games](https://amazon-reviews-2023.github.io/main.html) — explicit ratings; ≥4 positive.
+
+Place the downloaded original files in the dataset-specific locations expected by the adapters under `data/raw/` (see the adapter configuration and validation report). **Do not publish or redistribute the original datasets through the repository.**
+
+From the repository root:
 
 ```bash
-python -m scripts.prepare_data --dataset movielens-1m
-python -m scripts.prepare_data --dataset retailrocket
-python -m scripts.prepare_data --dataset amazon-video-games
-
-python -m scripts.prepare_modeling --dataset movielens-1m
-python -m scripts.prepare_modeling --dataset retailrocket
-python -m scripts.prepare_modeling --dataset amazon-video-games
+for dataset in movielens-1m retailrocket amazon-video-games; do
+  python -m scripts.prepare_data --dataset "$dataset"
+  python -m scripts.prepare_modeling --dataset "$dataset"
+done
 ```
 
-Exploratory notebooks live under `notebooks/`, with a consolidated [EDA report](../reports/eda/README.md). Launch `python -m jupyter lab` if JupyterLab is installed.
+This validates records and timestamps, creates standardized Parquet tables, constructs the global chronological partitions and records historical support diagnostics. The pipeline uses distinct training/validation/test windows. See [experimental design](EXPERIMENTS.md) for relevance policies, inner splits, user sampling and leakage controls.
 
-## Fit the Stage 04–05 baselines
+## Fit and validate retrieval and ranking
 
 ```bash
 for dataset in movielens-1m retailrocket amazon-video-games; do
@@ -51,23 +70,19 @@ for dataset in movielens-1m retailrocket amazon-video-games; do
 done
 ```
 
-The retrieval validation workflow can be run independently:
+The commands fit Popularity + sparse Item–Item kNN, build 19 historical features, train Logistic Regression/LightGBM/LambdaMART and evaluate the original candidates on **validation**. Published experiment selections and original validation artifacts are preserved in [Baseline v1](../reports/baselines/v1/README.md).
+
+Optional retrieval-sensitivity and ablation analyses are orchestrated with:
 
 ```bash
-python -m scripts.run_retrieval evaluate \
-  --dataset movielens-1m --split validation --max-users 1000
-```
-
-For the exploratory Stage 07 experiments, install `requirements-optional-stage07.txt` if using ALS, and use:
-
-```bash
-python -m scripts.run_optimization --dataset movielens-1m --experiment all
+python -m scripts.run_optimization \
+  --dataset movielens-1m --experiment all
 python -m scripts.plot_optimization
 ```
 
-These are **new computations** from source datasets and configurations; numerical reproduction depends on matching original versions, files, cutoffs and seeds. Their aggregate results and fingerprints are preserved under `reports/benchmark/`, `reports/optimization/` and `reports/baselines/v1/`.
+Repeat for the other datasets if desired. Implicit ALS requires the optional `implicit` dependency and compatible optimization configuration. These are **new exploratory validation calculations**, not permission to reselect the already released final-test model.
 
-## Build all real serving bundles
+## Build the serving bundles
 
 ```bash
 for dataset in movielens-1m retailrocket amazon-video-games; do
@@ -75,9 +90,11 @@ for dataset in movielens-1m retailrocket amazon-video-games; do
 done
 ```
 
-The bundle builder rejects stale inputs and does not package validation/test labels. Bundles contain immutable retrieval and ranking artifacts with a pre-cutoff historical SQLite snapshot. They are stored under **gitignored** `artifacts/serving/` and mounted read-only in Docker. Do **not** commit those snapshots: they contain individual user histories.
+Each builder output is placed at `artifacts/serving/<dataset>/`. It includes verified indexes/models and a snapshot of interactions **before the training cutoff**, not validation or test outcomes. The bundle builder validates provenance and rejects unexpected overwrites; do not force overwrite without preserving the original frozen artifacts.
 
-## Start and verify the API
+The Docker image is built independently of these bundles, and Compose mounts `artifacts/serving/` read-only. See [deployment instructions](DEPLOYMENT.md) for local startup and health checks.
+
+## Verify real inference in Docker
 
 ```bash
 docker compose build
@@ -90,19 +107,21 @@ python -m scripts.verify_docker_parity
 python -m scripts.verify_serving_robustness
 ```
 
-The API is localhost-only (`127.0.0.1:8000`). Browse `http://127.0.0.1:8000/docs` for interactive Swagger UI; it is not embedded in the root README. The service supports optional `RECSYS_API_KEY`; store credentials outside Git and pass `X-API-Key` on secured requests.
+The numerical parity test compares the same inputs through the local model registry and the Docker HTTP interface. The functional test validates fallback, supervised ranking and HTTP behavior on real fitted artifacts. A passing Docker **image-build** job in CI alone is not a substitute.
 
-## Independent operational benchmarking
+Reproduce the independently collected localhost throughput and tail-latency experiment:
 
 ```bash
 python -m scripts.benchmark_serving \
-  --requests-per-dataset 200 --concurrency 1,4,8 --cold-fraction 0.25
+  --requests-per-dataset 200 \
+  --concurrency 1,4,8 \
+  --cold-fraction 0.25
 python -m scripts.plot_final_evaluation
 ```
 
-These requests use pre-cutoff historical snapshots and unknown synthetic user IDs. The benchmark is independent from reserved test-target labels. Reported P95 values include localhost HTTP round-trip rather than only reranking time. Preserve per-run context and avoid interpreting these values as production SLOs.
+See [serving evidence](../reports/serving/README.md) and [load-test details](../reports/serving/load_test.md). Repeat runs for variability estimates only if desired; such operational checks **never read the final-test labels**.
 
-## Rebuild portfolio visuals from already-released aggregates
+## Recreate portfolio visuals without private data
 
 ```bash
 python -m scripts.plot_portfolio_results \
@@ -111,18 +130,18 @@ python -m scripts.plot_portfolio_results \
 
 python -m scripts.portfolio_demo \
   --from-json docs/examples/observed-movielens-logistic-coldstart.json \
-  --gif docs/assets/serving-flow.gif
+  --gif docs/assets/serving-flow.gif \
+  --json demo/output/response.json
 ```
 
-The GIF replay uses a previously observed, sanitized local HTTP response, **not a current live call**. To produce new authentic evidence from the actual service, see [the demo guide](PORTFOLIO_DEMO.md).
+The figure uses released **aggregate** results. The GIF is labeled as a **recorded response replay**, not a live HTTP capture; producing a new capture from the real Docker API is covered by [demo instructions](PORTFOLIO_DEMO.md).
 
-## Final test: preserved, not repeated
+## Preserve the final evaluation
 
-Stage 09 was released once with frozen model selection under Git tag `final-selection-v1`. Its results are stored in `reports/final/final_results.json` and interpreted in [`reports/final/INTERPRETATION.md`](../reports/final/INTERPRETATION.md). The final-test receipt `reports/final/test_attempt.json` must remain preserved. **Do not rerun `release` or delete the receipt.** Report regeneration uses **only** saved aggregate metrics:
+The selected methods were locked under Git tag `final-selection-v1`, and the one-time authorized held-out evaluation has **already completed**. Its results are recorded in [the final evaluation report](../reports/final/README.md) and [scientific interpretation](../reports/final/INTERPRETATION.md); the receipt is `reports/final/test_attempt.json`.
 
-```bash
-python -m scripts.final_evaluation render
-python -m scripts.plot_final_evaluation
-```
+**Do not execute `python -m scripts.final_evaluation release` again, delete `test_attempt.json`, or adjust the frozen model selection based on the final results.** The report and plots should be reproduced from **already saved aggregate JSON**; a new research iteration would need a new and genuinely untouched evaluation cohort.
 
-A newly cloned repository does not get permission to redo the historical read-once final test simply because it does not contain private local files. Any additional model iteration requires a new validation design and untouched subsequent evaluation data.
+Note: `python -m scripts.final_evaluation render` may **overwrite editorial prose** in `reports/final/README.md`. For the portfolio overview, prefer the dedicated aggregate plot command above; preserve the released scientific documentation in version control.
+
+[Back to the project overview](../README.md)
