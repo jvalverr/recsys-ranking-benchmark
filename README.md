@@ -13,7 +13,7 @@
 
 **Research:** +29.8% validation NDCG@10 on Amazon (Logistic vs RRF) · **Engineering:** 1,800/1,800 HTTP requests succeeded · **Quality:** 74 tests passed
 
-[**Machine Learning**](#machine-learning) · [**API and Docker**](#api-and-docker) · [**Data science problem**](docs/PROBLEM_FRAMING.md)
+[**Stage 1: Machine Learning**](#machine-learning) · [**Stage 2: API and Docker**](#api-and-docker)
 
 </div>
 
@@ -21,7 +21,7 @@
 
 ## Machine Learning
 
-**What was built:** a complete experimental pipeline covering data ingestion, chronological preprocessing, candidate retrieval, supervised ranking, statistical comparison, and a single locked held-out evaluation.
+**What was built:** a complete experimental [data science pipeline](docs/PROBLEM_FRAMING.md) covering data ingestion, chronological preprocessing, candidate retrieval, supervised ranking, statistical comparison, and a single locked held-out evaluation.
 
 | Workstream | Implementation and evidence |
 |:--|:--|
